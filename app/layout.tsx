@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
+import { Analytics } from '@vercel/analytics/next';
 import { Footer } from '@/components/marketing/footer';
 import { Nav } from '@/components/marketing/nav';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -78,6 +79,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </main>
           <Footer />
         </TooltipProvider>
+        <Analytics />
       </body>
     </html>
   );

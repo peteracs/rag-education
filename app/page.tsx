@@ -117,7 +117,7 @@ export default function HomePage() {
       <KbLibrary />
 
       <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-br from-muted/40 via-background to-background px-8 py-10 lg:flex lg:items-center lg:justify-between lg:gap-8 lg:px-12">
+        <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-linear-to-br from-muted/40 via-background to-background px-8 py-10 lg:flex lg:items-center lg:justify-between lg:gap-8 lg:px-12">
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand/10 px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-brand">
               <BarChart3 className="size-3.5" aria-hidden="true" />
