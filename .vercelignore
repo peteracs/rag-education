@@ -14,4 +14,8 @@ reddit-images/
 
 # Runnable Python RAG demo — referenced from the docs page but never
 # executed on Vercel. Keeping it out of the upload shrinks the deploy.
-examples/
+# IMPORTANT: leading slash anchors this to the repo root. Without it,
+# `.vercelignore` follows .gitignore matching and would also strip
+# `app/examples/` (the Next.js /examples route) from the deploy, which
+# makes /examples 404 on Vercel while still working in `next dev`.
+/examples/
