@@ -1,0 +1,17 @@
+# Files Vercel does not need to build the Next.js app.
+# Vercel always installs node_modules / builds .next from scratch — the
+# entries below are project-specific assets and tooling that aren't part
+# of the website.
+
+# LlamaIndex source clone — ~690 MB, used only for local article authoring
+_reference/
+
+# Standalone Reddit-image generator — Playwright + Pillow tooling that
+# renders /public/infographics.html into share images. Not wired into the
+# Next.js build, so no need to upload it (or its regenerated output).
+render_reddit.py
+reddit-images/
+
+# Runnable Python RAG demo — referenced from the docs page but never
+# executed on Vercel. Keeping it out of the upload shrinks the deploy.
+examples/

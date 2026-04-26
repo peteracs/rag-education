@@ -1,0 +1,22 @@
+# Pin loosely so this example tracks reasonably-recent releases of LlamaIndex
+# while still working with whatever the user has on their PATH today.
+
+# Core framework
+llama-index-core>=0.14.0,<0.16
+
+# Default integrations the demo can use, depending on whether OPENAI_API_KEY
+# is set. Both are kept so you can switch hosted <-> local without re-installing.
+llama-index-llms-openai>=0.5.0,<0.7
+llama-index-embeddings-openai>=0.4.0,<0.6
+llama-index-embeddings-huggingface>=0.5.0,<0.7
+
+# Reader for markdown / txt / pdf — SimpleDirectoryReader picks the right one.
+llama-index-readers-file>=0.5.0,<0.7
+
+# Tiny standalone deps for the CLI + eval harness.
+python-dotenv>=1.0.1,<2
+pyyaml>=6.0.1,<7
+
+# Pulled in transitively by huggingface embeddings; we list it so resolution is
+# deterministic on a fresh install.
+sentence-transformers>=3.0.1,<5

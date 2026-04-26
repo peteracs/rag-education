@@ -1,0 +1,49 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# build artefacts
+/.next/
+/out/
+/build
+/dist
+*.tsbuildinfo
+next-env.d.ts
+
+# logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# editor
+.idea/
+*.swp
+*.swo
+
+# os
+.DS_Store
+Thumbs.db
+
+# RAG examples — Python
+examples/.venv/
+examples/__pycache__/
+examples/**/__pycache__/
+examples/storage/
+examples/.chroma/
+examples/*.egg-info/
+
+# LlamaIndex reference clone — 250+MB, not source we own
+/_reference/
+
+# Generated Reddit-share images (38MB of PNG/JPG output) — regenerate
+# locally with `py render_reddit.py`, no need to track in git
+/reddit-images/

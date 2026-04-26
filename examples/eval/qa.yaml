@@ -1,0 +1,42 @@
+# Bundled golden set. Each entry is a question whose answer should be
+# retrievable from the listed source files.
+#
+# `sources` is matched against the `file_name` metadata that
+# SimpleDirectoryReader attaches to every Document.
+
+- question: What are the five stages of a RAG pipeline?
+  sources: [01-rag-overview.md]
+  notes: Whole-pipeline overview question.
+
+- question: What is the recommended chunk overlap percentage and why?
+  sources: [02-chunking-spec.md]
+
+- question: How should I split chunks for source code?
+  sources: [02-chunking-spec.md]
+
+- question: What is reciprocal rank fusion and what value of k is recommended?
+  sources: [03-retrieval-strategies.md]
+
+- question: When does BM25 outperform dense retrieval?
+  sources: [03-retrieval-strategies.md]
+
+- question: Which retrieval metric is the most important?
+  sources: [04-evaluation.md]
+
+- question: How big should my golden evaluation set be?
+  sources: [04-evaluation.md]
+
+- question: What is the cancellation notice period in the Acme contract?
+  sources: [05-saas-contract.md]
+
+- question: What uptime SLA does Acme commit to for the production tier?
+  sources: [05-saas-contract.md]
+
+- question: Where is customer data stored and which region is the default?
+  sources: [05-saas-contract.md]
+
+- question: What is the limit on Acme's aggregate liability?
+  sources: [05-saas-contract.md]
+
+- question: How does an LLM get grounded in trusted documents at query time?
+  sources: [01-rag-overview.md]

@@ -1,0 +1,2217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The RAG Atlas · 2026 Market Intelligence Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', 'sans-serif'],
+          display: ['Space Grotesk', 'sans-serif'],
+          mono: ['JetBrains Mono', 'monospace']
+        },
+        colors: {
+          ink: '#05060B',
+          midnight: '#0A0C16',
+          slate1: '#101324',
+          electric: '#5B8CFF',
+          violet: '#8B5CF6',
+          cyan: '#22D3EE',
+          emerald: '#10D9A0',
+          amber: '#F5B454',
+          coral: '#FF6B7A',
+          sky: '#7DD3FC',
+          rose: '#F472B6'
+        }
+      }
+    }
+  }
+</script>
+<style>
+  :root {
+    --grid-color: rgba(91, 140, 255, 0.06);
+    --noise-opacity: 0.04;
+  }
+  * { -webkit-font-smoothing: antialiased; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: #05060B;
+    color: #E6E8F2;
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* Animated mesh gradient background */
+  .mesh-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(circle at 15% 12%, rgba(91, 140, 255, 0.18), transparent 45%),
+      radial-gradient(circle at 85% 8%, rgba(139, 92, 246, 0.15), transparent 45%),
+      radial-gradient(circle at 75% 80%, rgba(34, 211, 238, 0.10), transparent 45%),
+      radial-gradient(circle at 10% 90%, rgba(245, 180, 84, 0.08), transparent 45%),
+      #05060B;
+  }
+  .grid-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(var(--grid-color) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+  }
+
+  /* Glass cards */
+  .glass {
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    border: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .glass-strong {
+    background: linear-gradient(180deg, rgba(20,24,42,0.7), rgba(8,10,20,0.7));
+    border: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(20px);
+  }
+
+  /* Gradient text */
+  .grad-text {
+    background: linear-gradient(135deg, #FFFFFF 0%, #C7D2FE 30%, #A78BFA 60%, #22D3EE 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .grad-text-warm {
+    background: linear-gradient(135deg, #FFD089 0%, #FF6B7A 50%, #C084FC 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .grad-text-cool {
+    background: linear-gradient(135deg, #22D3EE 0%, #5B8CFF 50%, #8B5CF6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Borders */
+  .stroke-grad {
+    position: relative;
+  }
+  .stroke-grad::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(91,140,255,0.5), rgba(139,92,246,0.3), rgba(34,211,238,0.3));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* Hero blob animation */
+  @keyframes float-blob {
+    0%, 100% { transform: translate(0,0) scale(1); }
+    33% { transform: translate(30px, -30px) scale(1.05); }
+    66% { transform: translate(-30px, 20px) scale(0.97); }
+  }
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    animation: float-blob 18s ease-in-out infinite;
+  }
+
+  /* Pulse ring */
+  @keyframes pulse-ring {
+    0% { transform: scale(0.8); opacity: 1; }
+    100% { transform: scale(2.4); opacity: 0; }
+  }
+  .pulse-ring {
+    animation: pulse-ring 2.6s cubic-bezier(0.4,0,0.6,1) infinite;
+  }
+
+  /* Marquee */
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .marquee-track {
+    display: flex;
+    gap: 3rem;
+    width: max-content;
+    animation: marquee 45s linear infinite;
+  }
+
+  /* Section heading kicker */
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid rgba(91,140,255,0.25);
+    background: rgba(91,140,255,0.08);
+    color: #C7D2FE;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .kicker .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #5B8CFF;
+    box-shadow: 0 0 12px #5B8CFF;
+  }
+
+  /* Stat card hover */
+  .stat-card { transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease; }
+  .stat-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(91,140,255,0.45);
+    box-shadow: 0 24px 60px -20px rgba(91,140,255,0.35);
+  }
+
+  /* Ranking bar */
+  .bar-track {
+    height: 10px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #5B8CFF, #8B5CF6 70%, #22D3EE);
+    border-radius: 999px;
+    box-shadow: 0 0 18px rgba(91,140,255,0.45);
+  }
+
+  /* Timeline rail */
+  .rail {
+    position: relative;
+  }
+  .rail::before {
+    content: '';
+    position: absolute;
+    left: 22px;
+    top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, rgba(91,140,255,0.5), rgba(139,92,246,0.3), rgba(34,211,238,0.5));
+  }
+  @media (min-width: 1024px) {
+    .rail::before { left: 50%; transform: translateX(-1px); }
+  }
+
+  /* Node */
+  .node {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 30% 30%, #1E2547, #0A0E20);
+    border: 1px solid rgba(91,140,255,0.4);
+    color: #C7D2FE;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    font-size: 12px;
+    box-shadow: 0 0 32px rgba(91,140,255,0.3);
+    flex-shrink: 0;
+  }
+
+  /* SWOT quadrant */
+  .swot {
+    border-radius: 24px;
+    padding: 1.75rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .swot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(circle at 100% 0%, rgba(255,255,255,0.06), transparent 50%);
+  }
+  .swot-S { background: linear-gradient(160deg, rgba(16,217,160,0.10), rgba(16,217,160,0.02)); border: 1px solid rgba(16,217,160,0.25); }
+  .swot-W { background: linear-gradient(160deg, rgba(255,107,122,0.10), rgba(255,107,122,0.02)); border: 1px solid rgba(255,107,122,0.25); }
+  .swot-O { background: linear-gradient(160deg, rgba(91,140,255,0.10), rgba(91,140,255,0.02)); border: 1px solid rgba(91,140,255,0.25); }
+  .swot-T { background: linear-gradient(160deg, rgba(245,180,84,0.10), rgba(245,180,84,0.02)); border: 1px solid rgba(245,180,84,0.25); }
+
+  /* Tier card */
+  .tier {
+    position: relative;
+    border-radius: 24px;
+    padding: 2rem;
+    overflow: hidden;
+    transition: transform .4s ease;
+  }
+  .tier:hover { transform: translateY(-6px); }
+  .tier .glow {
+    position: absolute; width: 220px; height: 220px;
+    border-radius: 50%; filter: blur(80px); opacity: 0.55;
+    top: -60px; right: -60px;
+    pointer-events: none;
+  }
+
+  /* Number ticker */
+  .ticker { font-variant-numeric: tabular-nums; }
+
+  /* Hide scrollbar for marquee container */
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* Section divider */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+  }
+
+  /* Accent underline */
+  .u-line { position: relative; display: inline-block; }
+  .u-line::after {
+    content: '';
+    position: absolute; left: 0; right: 0; bottom: -6px;
+    height: 4px;
+    background: linear-gradient(90deg, #5B8CFF, #8B5CF6, #22D3EE);
+    border-radius: 4px;
+    opacity: 0.85;
+  }
+
+  /* Custom legend dot */
+  .ldot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+  /* Sticky nav blur */
+  .nav-blur {
+    background: rgba(5,6,11,0.65);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  /* Hover lift on links */
+  .nav-link {
+    color: #B6BCD3; transition: color .2s ease;
+  }
+  .nav-link:hover { color: #fff; }
+
+  /* Tag chip */
+  .chip {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    color: #B6BCD3;
+  }
+
+  /* Print friendly */
+  @media print {
+    .mesh-bg, .grid-overlay { display: none; }
+    body { background: #fff; color: #000; }
+  }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity .8s cubic-bezier(.2,.8,.2,1), transform .8s cubic-bezier(.2,.8,.2,1);
+  }
+  .reveal.in {
+    opacity: 1;
+    transform: none;
+  }
+</style>
+</head>
+<body class="font-sans">
+
+<!-- Background layers -->
+<div class="mesh-bg"></div>
+<div class="grid-overlay"></div>
+
+<!-- NAV -->
+<header class="sticky top-0 z-40 nav-blur">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="relative">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-electric via-violet to-cyan flex items-center justify-center shadow-[0_0_24px_rgba(91,140,255,0.5)]">
+          <svg viewBox="0 0 24 24" class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L4 7l8 5 8-5-8-5zM4 12l8 5 8-5M4 17l8 5 8-5" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+      <div>
+        <div class="font-display font-bold text-white tracking-tight leading-none">RAG Atlas</div>
+        <div class="text-[10px] font-mono text-white/50 tracking-wider">2026 · MARKET INTELLIGENCE</div>
+      </div>
+    </div>
+    <nav class="hidden md:flex items-center gap-8 text-sm">
+      <a href="#market" class="nav-link">Market</a>
+      <a href="#segments" class="nav-link">Segments</a>
+      <a href="#frameworks" class="nav-link">Frameworks</a>
+      <a href="#benchmarks" class="nav-link">Benchmarks</a>
+      <a href="#build-buy" class="nav-link">Build vs Buy</a>
+      <a href="#roadmap" class="nav-link">Roadmap</a>
+      <a href="#insights" class="nav-link">Insights</a>
+    </nav>
+    <a href="#insights" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-mono tracking-wider uppercase border border-white/15 hover:border-electric/60 hover:text-white text-white/80 transition">
+      Executive Picks
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="relative overflow-hidden">
+  <!-- floating blobs -->
+  <div class="blob bg-electric/30 w-[360px] h-[360px] top-[-80px] left-[10%]"></div>
+  <div class="blob bg-violet/30 w-[420px] h-[420px] top-[120px] right-[5%]" style="animation-delay:-6s"></div>
+  <div class="blob bg-cyan/20 w-[300px] h-[300px] bottom-[-100px] left-[40%]" style="animation-delay:-12s"></div>
+
+  <div class="max-w-7xl mx-auto px-6 pt-20 pb-24 relative">
+    <div class="kicker mb-8">
+      <span class="dot"></span> Q1 2026 · The Year of Agentic RAG
+    </div>
+    <h1 class="font-display font-bold tracking-tight text-5xl md:text-7xl lg:text-8xl leading-[0.95]">
+      <span class="grad-text">Retrieval-Augmented</span><br/>
+      <span class="grad-text-warm">Generation</span>, charted.
+    </h1>
+    <p class="mt-8 max-w-2xl text-lg md:text-xl text-white/70 leading-relaxed">
+      A visual atlas of the <span class="text-white font-medium">$11B</span> retrieval infrastructure stack — its market sizing, competitive segments, benchmark winners, and the
+      <span class="text-white font-medium">build-vs-buy</span> calculus reshaping enterprise AI in 2026.
+    </p>
+
+    <!-- Hero stats -->
+    <div class="mt-14 grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="stat-card glass rounded-2xl p-6">
+        <div class="text-[11px] font-mono tracking-widest text-white/50 uppercase">Production RAG</div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span class="font-display font-bold text-5xl ticker grad-text">72<span class="text-white/40">%</span></span>
+        </div>
+        <div class="mt-2 text-sm text-white/60">of enterprises in Q1 2026 (vs 8% in Q1 2024)</div>
+      </div>
+      <div class="stat-card glass rounded-2xl p-6">
+        <div class="text-[11px] font-mono tracking-widest text-white/50 uppercase">2026 TAM</div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span class="font-display font-bold text-5xl ticker grad-text-cool">$2.7<span class="text-2xl text-white/60">–</span>$4.2<span class="text-2xl text-white/40">B</span></span>
+        </div>
+        <div class="mt-2 text-sm text-white/60">range across leading market analysts</div>
+      </div>
+      <div class="stat-card glass rounded-2xl p-6">
+        <div class="text-[11px] font-mono tracking-widest text-white/50 uppercase">Hybrid Search Recall@10</div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span class="font-display font-bold text-5xl ticker grad-text-warm">91<span class="text-white/40">%</span></span>
+        </div>
+        <div class="mt-2 text-sm text-white/60">vs 78% dense-only · 65% sparse-only</div>
+      </div>
+      <div class="stat-card glass rounded-2xl p-6">
+        <div class="text-[11px] font-mono tracking-widest text-white/50 uppercase">TCO Saved (Buy vs Build)</div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span class="font-display font-bold text-5xl ticker grad-text">60<span class="text-white/40">–</span>70<span class="text-white/40">%</span></span>
+        </div>
+        <div class="mt-2 text-sm text-white/60">4–8 weeks vs 12–18 months internal builds</div>
+      </div>
+    </div>
+
+    <!-- thesis card -->
+    <div class="mt-14 glass-strong rounded-3xl p-8 md:p-10 stroke-grad relative overflow-hidden">
+      <div class="absolute -top-20 -right-20 w-96 h-96 rounded-full bg-violet/20 blur-3xl pointer-events-none"></div>
+      <div class="grid lg:grid-cols-3 gap-8 relative">
+        <div class="lg:col-span-2">
+          <div class="kicker mb-4"><span class="dot"></span> Core Thesis</div>
+          <h2 class="font-display font-bold text-2xl md:text-3xl leading-snug text-white">
+            Basic semantic retrieval has commoditized. Enterprise value is migrating to
+            <span class="grad-text-cool">orchestration</span>, <span class="grad-text-warm">evaluation</span>, and <span class="grad-text">governance</span>.
+          </h2>
+          <p class="mt-5 text-white/70 leading-relaxed">
+            Naive retrieve-then-generate pipelines are obsolete for production. The 2026 winners run stateful agentic loops, hybrid search, and continuous evaluation telemetry — and either outsource the standardized layer (Kapa, LlamaCloud, Vectara) or build only where retrieval is core IP.
+          </p>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="rounded-xl p-4 bg-white/[0.03] border border-white/10">
+            <div class="text-[10px] font-mono text-white/50 tracking-widest">CAGR FLOOR</div>
+            <div class="text-2xl font-display font-bold text-white mt-1">25.9%</div>
+          </div>
+          <div class="rounded-xl p-4 bg-white/[0.03] border border-white/10">
+            <div class="text-[10px] font-mono text-white/50 tracking-widest">CAGR CEILING</div>
+            <div class="text-2xl font-display font-bold text-white mt-1">49.1%</div>
+          </div>
+          <div class="rounded-xl p-4 bg-white/[0.03] border border-white/10">
+            <div class="text-[10px] font-mono text-white/50 tracking-widest">2034 TAM</div>
+            <div class="text-2xl font-display font-bold text-white mt-1">$67.4B</div>
+          </div>
+          <div class="rounded-xl p-4 bg-white/[0.03] border border-white/10">
+            <div class="text-[10px] font-mono text-white/50 tracking-widest">HALLUCINATION (NAIVE)</div>
+            <div class="text-2xl font-display font-bold text-white mt-1">~20%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Marquee of vendors -->
+    <div class="mt-16 -mx-6 overflow-hidden no-scrollbar">
+      <div class="text-[10px] font-mono tracking-widest text-white/40 uppercase mb-4 px-6">The 2026 Stack · Atlas of Names</div>
+      <div class="marquee-track text-sm">
+        <div class="flex gap-12 items-center text-white/60 px-6">
+          <span class="font-display font-semibold">LangChain</span><span>·</span>
+          <span class="font-display font-semibold">LlamaIndex</span><span>·</span>
+          <span class="font-display font-semibold">Haystack</span><span>·</span>
+          <span class="font-display font-semibold">DSPy</span><span>·</span>
+          <span class="font-display font-semibold">Dify</span><span>·</span>
+          <span class="font-display font-semibold">RAGFlow</span><span>·</span>
+          <span class="font-display font-semibold">Vectara</span><span>·</span>
+          <span class="font-display font-semibold">Ragie</span><span>·</span>
+          <span class="font-display font-semibold">LlamaCloud</span><span>·</span>
+          <span class="font-display font-semibold">AWS Bedrock</span><span>·</span>
+          <span class="font-display font-semibold">Azure AI Search</span><span>·</span>
+          <span class="font-display font-semibold">Kapa.ai</span><span>·</span>
+          <span class="font-display font-semibold">Inkeep</span><span>·</span>
+          <span class="font-display font-semibold">Mintlify</span><span>·</span>
+          <span class="font-display font-semibold">Fern</span><span>·</span>
+          <span class="font-display font-semibold">DocsBot</span>
+        </div>
+        <div class="flex gap-12 items-center text-white/60 px-6" aria-hidden="true">
+          <span class="font-display font-semibold">LangChain</span><span>·</span>
+          <span class="font-display font-semibold">LlamaIndex</span><span>·</span>
+          <span class="font-display font-semibold">Haystack</span><span>·</span>
+          <span class="font-display font-semibold">DSPy</span><span>·</span>
+          <span class="font-display font-semibold">Dify</span><span>·</span>
+          <span class="font-display font-semibold">RAGFlow</span><span>·</span>
+          <span class="font-display font-semibold">Vectara</span><span>·</span>
+          <span class="font-display font-semibold">Ragie</span><span>·</span>
+          <span class="font-display font-semibold">LlamaCloud</span><span>·</span>
+          <span class="font-display font-semibold">AWS Bedrock</span><span>·</span>
+          <span class="font-display font-semibold">Azure AI Search</span><span>·</span>
+          <span class="font-display font-semibold">Kapa.ai</span><span>·</span>
+          <span class="font-display font-semibold">Inkeep</span><span>·</span>
+          <span class="font-display font-semibold">Mintlify</span><span>·</span>
+          <span class="font-display font-semibold">Fern</span><span>·</span>
+          <span class="font-display font-semibold">DocsBot</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider max-w-7xl mx-auto"></div>
+
+<!-- MARKET SIZE -->
+<section id="market" class="relative py-24">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="grid lg:grid-cols-12 gap-10 items-end">
+      <div class="lg:col-span-7">
+        <div class="kicker mb-5"><span class="dot"></span> 01 · Market Sizing</div>
+        <h2 class="font-display font-bold text-4xl md:text-6xl leading-tight grad-text">
+          Four analysts. Four perimeters.<br/>One inevitable curve.
+        </h2>
+        <p class="mt-6 text-white/70 text-lg max-w-2xl">
+          TAM estimates diverge based on where each analyst draws the line between RAG, vector databases, and broader generative AI infrastructure. The shape of the curve does not.
+        </p>
+      </div>
+      <div class="lg:col-span-5">
+        <div class="glass rounded-2xl p-6">
+          <div class="flex items-center justify-between text-xs font-mono text-white/50 uppercase tracking-wider">
+            <span>CAGR Spread</span><span>2025 → 2036</span>
+          </div>
+          <div class="mt-4 flex items-end gap-4">
+            <div class="text-6xl font-display font-bold grad-text-warm">25.9<span class="text-3xl text-white/50">%</span></div>
+            <div class="text-3xl text-white/40 font-display">→</div>
+            <div class="text-6xl font-display font-bold grad-text-cool">49.1<span class="text-3xl text-white/50">%</span></div>
+          </div>
+          <div class="mt-4 text-sm text-white/60">Even the most conservative model implies a <span class="text-white">10×+</span> expansion before 2030.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Forecast cards -->
+    <div class="mt-14 grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+      <!-- Precedence -->
+      <div class="stat-card glass rounded-2xl p-6 relative overflow-hidden">
+        <div class="absolute -top-8 -right-8 w-32 h-32 rounded-full bg-electric/30 blur-3xl pointer-events-none"></div>
+        <div class="text-[11px] font-mono text-white/50 tracking-widest uppercase">Precedence Research</div>
+        <div class="mt-3 font-display font-bold text-3xl text-white">$2.76B <span class="text-white/40 text-base font-medium">→</span> <span class="grad-text">$67.4B</span></div>
+        <div class="mt-2 text-xs text-white/50">2026 → 2034</div>
+        <div class="mt-5 flex items-center justify-between">
+          <span class="chip">CAGR <strong class="text-white ml-1">49.12%</strong></span>
+          <span class="text-2xl font-display font-bold text-electric">▲</span>
+        </div>
+        <div class="mt-3 text-xs text-white/55">Driven by NA (37% share), healthcare, finance compliance.</div>
+      </div>
+      <!-- Prophecy -->
+      <div class="stat-card glass rounded-2xl p-6 relative overflow-hidden">
+        <div class="absolute -top-8 -right-8 w-32 h-32 rounded-full bg-violet/30 blur-3xl pointer-events-none"></div>
+        <div class="text-[11px] font-mono text-white/50 tracking-widest uppercase">Prophecy Market</div>
+        <div class="mt-3 font-display font-bold text-3xl text-white">$2.69B <span class="text-white/40 text-base font-medium">→</span> <span class="grad-text-warm">$72.6B</span></div>
+        <div class="mt-2 text-xs text-white/50">2026 → 2036</div>
+        <div class="mt-5 flex items-center justify-between">
+          <span class="chip">CAGR <strong class="text-white ml-1">39.0%</strong></span>
+          <span class="text-2xl font-display font-bold text-violet">▲</span>
+        </div>
+        <div class="mt-3 text-xs text-white/55">NA enterprise consolidation, customer support workflows.</div>
+      </div>
+      <!-- Global Insight -->
+      <div class="stat-card glass rounded-2xl p-6 relative overflow-hidden">
+        <div class="absolute -top-8 -right-8 w-32 h-32 rounded-full bg-cyan/30 blur-3xl pointer-events-none"></div>
+        <div class="text-[11px] font-mono text-white/50 tracking-widest uppercase">Global Insight Services</div>
+        <div class="mt-3 font-display font-bold text-3xl text-white">~$3.44B <span class="text-white/40 text-base font-medium">→</span> <span class="grad-text-cool">$64.6B</span></div>
+        <div class="mt-2 text-xs text-white/50">2026 → 2035</div>
+        <div class="mt-5 flex items-center justify-between">
+          <span class="chip">CAGR <strong class="text-white ml-1">38.6%</strong></span>
+          <span class="text-2xl font-display font-bold text-cyan">▲</span>
+        </div>
+        <div class="mt-3 text-xs text-white/55">Agentic architectures, multi-step reasoning, RaaS verticals.</div>
+      </div>
+      <!-- TBRC -->
+      <div class="stat-card glass rounded-2xl p-6 relative overflow-hidden">
+        <div class="absolute -top-8 -right-8 w-32 h-32 rounded-full bg-amber/30 blur-3xl pointer-events-none"></div>
+        <div class="text-[11px] font-mono text-white/50 tracking-widest uppercase">Business Research Co.<br/><span class="text-white/35">multimodal segment</span></div>
+        <div class="mt-3 font-display font-bold text-3xl text-white">$4.18B <span class="text-white/40 text-base font-medium">→</span> <span class="text-amber">$10.5B</span></div>
+        <div class="mt-2 text-xs text-white/50">2026 → 2030</div>
+        <div class="mt-5 flex items-center justify-between">
+          <span class="chip">CAGR <strong class="text-white ml-1">25.9%</strong></span>
+          <span class="text-2xl font-display font-bold text-amber">▲</span>
+        </div>
+        <div class="mt-3 text-xs text-white/55">Multimodal enterprise knowledge repositories.</div>
+      </div>
+    </div>
+
+    <!-- Forecast chart -->
+    <div class="mt-10 glass-strong rounded-3xl p-6 md:p-8 stroke-grad relative">
+      <div class="flex items-start justify-between flex-wrap gap-4 mb-6">
+        <div>
+          <h3 class="font-display font-bold text-2xl text-white">RAG Market Forecast Trajectories</h3>
+          <p class="text-sm text-white/55 mt-1">Each line ends at its analyst's published horizon — no extrapolation. Y-axis = USD billions.</p>
+        </div>
+        <div class="flex flex-wrap gap-4 text-xs text-white/70 font-mono">
+          <span class="flex items-center gap-2"><span class="ldot" style="background:#5B8CFF"></span>Precedence · 49.1% → '34</span>
+          <span class="flex items-center gap-2"><span class="ldot" style="background:#8B5CF6"></span>Prophecy · 39.0% → '36</span>
+          <span class="flex items-center gap-2"><span class="ldot" style="background:#22D3EE"></span>Global Insight · 38.6% → '35</span>
+          <span class="flex items-center gap-2"><span class="ldot" style="background:#F5B454"></span>Multimodal (TBRC) · 25.9% → '30</span>
+        </div>
+      </div>
+      <div class="h-[420px]">
+        <canvas id="forecastChart"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider max-w-7xl mx-auto"></div>
+
+<!-- ADOPTION + FRAGILITY -->
+<section class="relative py-24">
+  <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-12 gap-10">
+    <div class="lg:col-span-5">
+      <div class="kicker mb-5"><span class="dot"></span> 02 · Adoption Curve</div>
+      <h2 class="font-display font-bold text-4xl md:text-5xl leading-tight">
+        From <span class="grad-text-warm">8%</span> to <span class="grad-text-cool">72%</span> in 24 months.
+      </h2>
+      <p class="mt-5 text-white/70 leading-relaxed">
+        The era of perpetual proof-of-concept has ended. Pilots have collapsed from 35% (Q1 2024) to 16% as organizations either commit to full deployment — or abandon the architecture.
+      </p>
+      <p class="mt-4 text-white/60 text-sm">
+        The remaining 28% are blocked by data governance constraints — increasingly addressable via on-prem and open-weight deployments.
+      </p>
+
+      <div class="mt-8 space-y-5">
+        <div>
+          <div class="flex items-center justify-between text-sm mb-2"><span class="text-white/80 font-medium">Production RAG</span><span class="font-mono text-white">72%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:72%"></div></div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between text-sm mb-2"><span class="text-white/80">In Pilot (declining)</span><span class="font-mono text-white">16%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:16%; background:linear-gradient(90deg,#F5B454,#FF6B7A)"></div></div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between text-sm mb-2"><span class="text-white/80">Governance-Blocked</span><span class="font-mono text-white">28%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:28%; background:linear-gradient(90deg,#FF6B7A,#8B5CF6)"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-7">
+      <div class="glass-strong rounded-3xl p-6 md:p-8 stroke-grad">
+        <div class="flex items-center justify-between mb-5 flex-wrap gap-2">
+          <h3 class="font-display font-bold text-xl text-white">Enterprise RAG Status · Q1 2024 → Q1 2026</h3>
+          <span class="chip">Δ +64pp Production</span>
+        </div>
+        <div class="h-[340px]">
+          <canvas id="adoptionChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Naive vs Agentic -->
+      <div class="mt-6 grid md:grid-cols-2 gap-4">
+        <div class="glass rounded-2xl p-6 relative overflow-hidden">
+          <div class="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-coral/20 blur-3xl"></div>
+          <div class="text-[11px] font-mono text-coral/80 tracking-widest uppercase">2024 · Naive RAG</div>
+          <div class="mt-3 font-display font-bold text-2xl text-white">Linear. Fragile. Hallucinating.</div>
+          <div class="mt-4 space-y-2 text-sm text-white/70">
+            <div class="flex items-center gap-2"><span class="text-coral">→</span> Embed → Top-k retrieve → Stuff context</div>
+            <div class="flex items-center gap-2"><span class="text-coral">→</span> 10% failure tolerable for consumer chat</div>
+            <div class="flex items-center gap-2"><span class="text-coral">→</span> Unacceptable for claims, clinical, procurement</div>
+          </div>
+        </div>
+        <div class="glass rounded-2xl p-6 relative overflow-hidden">
+          <div class="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-emerald/20 blur-3xl"></div>
+          <div class="text-[11px] font-mono text-emerald/90 tracking-widest uppercase">2026 · Agentic RAG</div>
+          <div class="mt-3 font-display font-bold text-2xl text-white">Stateful. Reflective. Cyclical.</div>
+          <div class="mt-4 space-y-2 text-sm text-white/70">
+            <div class="flex items-center gap-2"><span class="text-emerald">→</span> Plan → Retrieve → Critique → Rewrite</div>
+            <div class="flex items-center gap-2"><span class="text-emerald">→</span> Hybrid memory + confidence thresholds</div>
+            <div class="flex items-center gap-2"><span class="text-emerald">→</span> Robust enough for backend automation</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider max-w-7xl mx-auto"></div>
+
+<!-- THREE-TIER SEGMENTATION -->
+<section id="segments" class="relative py-24">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center max-w-3xl mx-auto">
+      <div class="kicker mb-5 mx-auto"><span class="dot"></span> 03 · Structural Segmentation</div>
+      <h2 class="font-display font-bold text-4xl md:text-6xl leading-tight grad-text">
+        Three tiers. Three personas.<br/>Three monetization games.
+      </h2>
+      <p class="mt-6 text-white/70 text-lg">The 2026 RAG market splits into intersecting layers — each with its own technology, customer, and pricing logic.</p>
+    </div>
+
+    <div class="mt-16 grid lg:grid-cols-3 gap-6">
+      <!-- Build layer -->
+      <div class="tier glass-strong stroke-grad">
+        <div class="glow bg-electric"></div>
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-electric to-violet flex items-center justify-center text-white font-display font-bold text-lg">01</div>
+          <div>
+            <div class="text-[10px] font-mono tracking-widest text-white/50 uppercase">Build Layer</div>
+            <div class="font-display font-bold text-xl text-white">Open-Source Frameworks</div>
+          </div>
+        </div>
+        <p class="text-white/70 text-sm leading-relaxed">For ML engineers and data scientists who need full programmatic control over ingestion, chunking, embeddings, and orchestration logic.</p>
+        <div class="mt-5 flex flex-wrap gap-2">
+          <span class="chip">LlamaIndex</span>
+          <span class="chip">LangChain / LangGraph</span>
+          <span class="chip">Haystack</span>
+          <span class="chip">DSPy</span>
+          <span class="chip">Dify</span>
+          <span class="chip">RAGFlow</span>
+        </div>
+        <div class="mt-6 pt-5 border-t border-white/10">
+          <div class="text-[10px] font-mono tracking-widest text-white/50 uppercase mb-2">Monetization</div>
+          <div class="text-white/85 text-sm">Managed cloud services layered atop OSS libraries.</div>
+        </div>
+      </div>
+
+      <!-- Managed layer -->
+      <div class="tier glass-strong stroke-grad">
+        <div class="glow bg-violet"></div>
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-violet to-cyan flex items-center justify-center text-white font-display font-bold text-lg">02</div>
+          <div>
+            <div class="text-[10px] font-mono tracking-widest text-white/50 uppercase">Platform Layer</div>
+            <div class="font-display font-bold text-xl text-white">Managed RAG-as-a-Service</div>
+          </div>
+        </div>
+        <p class="text-white/70 text-sm leading-relaxed">Serves enterprise IT teams who want bespoke applications without the burden of vector DB ops, chunking heuristics, or embedding pipelines.</p>
+        <div class="mt-5 flex flex-wrap gap-2">
+          <span class="chip">Vectara</span>
+          <span class="chip">Ragie</span>
+          <span class="chip">LlamaCloud</span>
+          <span class="chip">AWS Bedrock KB</span>
+          <span class="chip">Azure AI Search</span>
+        </div>
+        <div class="mt-6 pt-5 border-t border-white/10">
+          <div class="text-[10px] font-mono tracking-widest text-white/50 uppercase mb-2">Monetization</div>
+          <div class="text-white/85 text-sm">Usage-based APIs · Storage · VPC / on-prem licensing.</div>
+        </div>
+      </div>
+
+      <!-- Vertical layer -->
+      <div class="tier glass-strong stroke-grad">
+        <div class="glow bg-amber"></div>
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber to-coral flex items-center justify-center text-white font-display font-bold text-lg">03</div>
+          <div>
+            <div class="text-[10px] font-mono tracking-widest text-white/50 uppercase">Application Layer</div>
+            <div class="font-display font-bold text-xl text-white">Vertical SaaS Chatbots</div>
+          </div>
+        </div>
+        <p class="text-white/70 text-sm leading-relaxed">Productized RAG: pre-tuned assistants for technical docs, developer support, and internal knowledge bases — turnkey for GTM and CS teams.</p>
+        <div class="mt-5 flex flex-wrap gap-2">
+          <span class="chip">Kapa.ai</span>
+          <span class="chip">Inkeep</span>
+          <span class="chip">Mintlify</span>
+          <span class="chip">DocsBot.ai</span>
+          <span class="chip">Fern</span>
+        </div>
+        <div class="mt-6 pt-5 border-t border-white/10">
+          <div class="text-[10px] font-mono tracking-widest text-white/50 uppercase mb-2">Monetization</div>
+          <div class="text-white/85 text-sm">Predictable SaaS subs · Per-ticket resolution pricing.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider max-w-7xl mx-auto"></div>
+
+<!-- FRAMEWORKS -->
+<section id="frameworks" class="relative py-24">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="grid lg:grid-cols-12 gap-10 items-end mb-12">
+      <div class="lg:col-span-7">
+        <div class="kicker mb-5"><span class="dot"></span> 04 · Open-Source Frameworks</div>
+        <h2 class="font-display font-bold text-4xl md:text-6xl leading-tight grad-text-cool">
+          GitHub stars are loud.<br/>Architecture is louder.
+        </h2>
+        <p class="mt-6 text-white/70 text-lg max-w-2xl">
+          The OSS layer has bifurcated into orchestration-heavy ecosystems and data-centric retrieval engines. Picking by star count alone misses the point.
+        </p>
+      </div>
+      <div class="lg:col-span-5 grid grid-cols-2 gap-3">
+        <div class="glass rounded-xl p-4">
+          <div class="text-[10px] font-mono text-white/50 tracking-widest">FORTUNE 500 ON LLAMAINDEX</div>
+          <div class="text-3xl font-display font-bold grad-text mt-1">40%</div>
+        </div>
+        <div class="glass rounded-xl p-4">
+          <div class="text-[10px] font-mono text-white/50 tracking-widest">LLAMAINDEX PYPI / YR</div>
+          <div class="text-3xl font-display font-bold grad-text-warm mt-1">15M</div>
+        </div>
+        <div class="glass rounded-xl p-4">
+          <div class="text-[10px] font-mono text-white/50 tracking-widest">FRAMEWORK OVERHEAD</div>
+          <div class="text-3xl font-display font-bold grad-text-cool mt-1">3–14<span class="text-base text-white/50 font-medium ml-1">ms</span></div>
+        </div>
+        <div class="glass rounded-xl p-4">
+          <div class="text-[10px] font-mono text-white/50 tracking-widest">LLAMAINDEX QPM</div>
+          <div class="text-3xl font-display font-bold text-emerald mt-1">1B+</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stars chart + Comparison -->
+    <div class="grid lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-5 glass-strong rounded-3xl p-6 md:p-7 stroke-grad">
+        <h3 class="font-display font-bold text-xl text-white">2026 GitHub Stars · OSS RAG Frameworks</h3>
+        <p class="text-sm text-white/55 mt-1 mb-5">Mindshare proxy. Not architectural quality.</p>
+        <div class="h-[420px]">
+          <canvas id="starsChart"></canvas>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 grid sm:grid-cols-2 gap-4">
+        <!-- LangChain card -->
+        <div class="glass rounded-2xl p-5 stat-card">
+          <div class="flex items-center justify-between">
+            <div class="font-display font-bold text-lg text-white">LangChain · LangGraph</div>
+            <span class="chip">135k★</span>
+          </div>
+          <div class="text-xs font-mono text-electric mt-1">AGENTIC · STATEFUL GRAPHS</div>
+          <p class="text-sm text-white/70 mt-3 leading-relaxed">Largest ecosystem · cyclic graph orchestration · checkpoints & human-in-the-loop. Retrieval needs heavy manual config.</p>
+        </div>
+        <!-- LlamaIndex -->
+        <div class="glass rounded-2xl p-5 stat-card">
+          <div class="flex items-center justify-between">
+            <div class="font-display font-bold text-lg text-white">LlamaIndex</div>
+            <span class="chip">48.9k★</span>
+          </div>
+          <div class="text-xs font-mono text-violet mt-1">DOCUMENT AGENT · OCR PLATFORM</div>
+          <p class="text-sm text-white/70 mt-3 leading-relaxed">Self-rebranded as "document agent + OCR." Leads with LlamaParse, hierarchical chunking, vast connectors. Workflows close the agent gap.</p>
+        </div>
+        <!-- Dify -->
+        <div class="glass rounded-2xl p-5 stat-card">
+          <div class="flex items-center justify-between">
+            <div class="font-display font-bold text-lg text-white">Dify</div>
+            <span class="chip">139k★</span>
+          </div>
+          <div class="text-xs font-mono text-cyan mt-1">VISUAL · LOW-CODE</div>
+          <p class="text-sm text-white/70 mt-3 leading-relaxed">Rapid prototyping on a friendly canvas. Less programmatic control on edge cases.</p>
+        </div>
+        <!-- RAGFlow -->
+        <div class="glass rounded-2xl p-5 stat-card">
+          <div class="flex items-center justify-between">
+            <div class="font-display font-bold text-lg text-white">RAGFlow</div>
+            <span class="chip">79.0k★</span>
+          </div>
+          <div class="text-xs font-mono text-amber mt-1">DEEP DOCUMENT PARSING</div>
+          <p class="text-sm text-white/70 mt-3 leading-relaxed">Layout analysis · table extraction · heavy PDF parsing. Narrower for pure agentic logic.</p>
+        </div>
+        <!-- DSPy -->
+        <div class="glass rounded-2xl p-5 stat-card">
+          <div class="flex items-center justify-between">
+            <div class="font-display font-bold text-lg text-white">DSPy</div>
+            <span class="chip">34k★</span>
+          </div>
+          <div class="text-xs font-mono text-coral mt-1">PROGRAMMATIC OPTIMIZATION</div>
+          <p class="text-sm text-white/70 mt-3 leading-relaxed">Replaces prompts with metric-driven compiling. Steep ML-systems learning curve.</p>
+        </div>
+        <!-- LightRAG -->
+        <div class="glass rounded-2xl p-5 stat-card">
+          <div class="flex items-center justify-between">
+            <div class="font-display font-bold text-lg text-white">LightRAG</div>
+            <span class="chip">34.3k★</span>
+          </div>
+          <div class="text-xs font-mono text-sky mt-1">GRAPHRAG · FAST · DUAL-LEVEL</div>
+          <p class="text-sm text-white/70 mt-3 leading-relaxed">EMNLP '25 (HKU + BUPT). Lightweight graph RAG with dual-level retrieval. Faster, simpler alternative to Microsoft GraphRAG.</p>
+        </div>
+        <!-- Microsoft GraphRAG -->
+        <div class="glass rounded-2xl p-5 stat-card">
+          <div class="flex items-center justify-between">
+            <div class="font-display font-bold text-lg text-white">Microsoft GraphRAG</div>
+            <span class="chip">32.5k★</span>
+          </div>
+          <div class="text-xs font-mono text-rose mt-1">GRAPHRAG · COMMUNITY DETECTION</div>
+          <p class="text-sm text-white/70 mt-3 leading-relaxed">Canonical entity-relationship extraction with community summaries. Excels at global, aggregate questions where vector similarity fails.</p>
+        </div>
+        <!-- Haystack -->
+        <div class="glass rounded-2xl p-5 stat-card">
+          <div class="flex items-center justify-between">
+            <div class="font-display font-bold text-lg text-white">Haystack</div>
+            <span class="chip">25.0k★</span>
+          </div>
+          <div class="text-xs font-mono text-emerald mt-1">REGULATED · AUDITABLE</div>
+          <p class="text-sm text-white/70 mt-3 leading-relaxed">Transparent pipelines, robust eval, agent orchestration. Favored by EU enterprises, finance, and regulated workloads.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider max-w-7xl mx-auto"></div>
+
+<!-- VECTOR DATABASE SUBSTRATE -->
+<section class="relative py-24">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="kicker mb-5"><span class="dot"></span> 05 · Vector Database Substrate</div>
+    <h2 class="font-display font-bold text-4xl md:text-5xl leading-tight grad-text-cool max-w-4xl">
+      The storage layer beneath every RAG stack.
+    </h2>
+    <p class="mt-5 text-white/70 max-w-3xl">Frameworks orchestrate. Managed RaaS abstracts. Vector databases <span class="text-white">store and retrieve</span> — and the substrate dictates latency, cost, and scale ceilings of every system above. <span class="text-coral font-semibold">Qdrant's $50M Series B</span> in March 2026 marked the moment vector search became "core infrastructure," not a SaaS feature.</p>
+
+    <div class="mt-12 grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- Qdrant - centerpiece -->
+      <div class="glass-strong rounded-2xl p-6 stat-card stroke-grad relative overflow-hidden">
+        <div class="absolute -top-12 -right-12 w-56 h-56 rounded-full bg-coral/15 blur-3xl pointer-events-none"></div>
+        <div class="flex items-center justify-between relative">
+          <div class="font-display font-bold text-xl text-white">Qdrant</div>
+          <span class="chip text-coral border-coral/40">FASTEST P50</span>
+        </div>
+        <div class="mt-1 text-xs text-white/50 font-mono">RUST · COMPOSABLE · IN-GRAPH FILTER</div>
+        <div class="mt-4 flex items-baseline gap-3">
+          <span class="text-3xl font-display font-bold text-white">30.7k</span><span class="text-white/55 text-xs">GitHub ★</span>
+        </div>
+        <div class="mt-4 space-y-2 text-sm">
+          <div class="flex justify-between text-white/80"><span>p50 latency</span><span class="font-mono text-coral">~4ms</span></div>
+          <div class="flex justify-between text-white/80"><span>Funding</span><span class="font-mono text-white">$87.8M</span></div>
+          <div class="flex justify-between text-white/80"><span>Series B</span><span class="font-mono text-white">$50M · Mar '26</span></div>
+        </div>
+        <div class="mt-4 pt-4 border-t border-white/10 text-xs text-white/55">
+          250M+ downloads · Canva, HubSpot, Tripadvisor, Bosch.
+        </div>
+      </div>
+
+      <!-- Milvus / Zilliz -->
+      <div class="glass-strong rounded-2xl p-6 stat-card stroke-grad">
+        <div class="flex items-center justify-between">
+          <div class="font-display font-bold text-xl text-white">Milvus · Zilliz</div>
+          <span class="chip text-cyan border-cyan/30">BILLION-SCALE</span>
+        </div>
+        <div class="mt-1 text-xs text-white/50 font-mono">DISTRIBUTED · GPU-ACCELERATED</div>
+        <div class="mt-4 flex items-baseline gap-3">
+          <span class="text-3xl font-display font-bold text-white">43.9k</span><span class="text-white/55 text-xs">GitHub ★ · category leader</span>
+        </div>
+        <div class="mt-4 space-y-2 text-sm">
+          <div class="flex justify-between text-white/80"><span>Architecture</span><span class="font-mono text-white">Decoupled</span></div>
+          <div class="flex justify-between text-white/80"><span>Sweet-spot</span><span class="font-mono text-white">300M+ vectors</span></div>
+          <div class="flex justify-between text-white/80"><span>License</span><span class="font-mono text-white">Apache 2.0</span></div>
+        </div>
+        <div class="mt-4 pt-4 border-t border-white/10 text-xs text-white/55">
+          Storage/compute separation; multi-tenant isolation.
+        </div>
+      </div>
+
+      <!-- Chroma -->
+      <div class="glass-strong rounded-2xl p-6 stat-card stroke-grad">
+        <div class="flex items-center justify-between">
+          <div class="font-display font-bold text-xl text-white">Chroma</div>
+          <span class="chip text-emerald border-emerald/30">DEV UX</span>
+        </div>
+        <div class="mt-1 text-xs text-white/50 font-mono">LOCAL-FIRST · PIP INSTALL</div>
+        <div class="mt-4 flex items-baseline gap-3">
+          <span class="text-3xl font-display font-bold text-white">27.6k</span><span class="text-white/55 text-xs">GitHub ★</span>
+        </div>
+        <div class="mt-4 space-y-2 text-sm">
+          <div class="flex justify-between text-white/80"><span>Seed</span><span class="font-mono text-white">$18M · Apr '23</span></div>
+          <div class="flex justify-between text-white/80"><span>Valuation</span><span class="font-mono text-white">$75M (seed)</span></div>
+          <div class="flex justify-between text-white/80"><span>License</span><span class="font-mono text-white">Apache 2.0</span></div>
+        </div>
+        <div class="mt-4 pt-4 border-t border-white/10 text-xs text-white/55">
+          Notebook prototypes → embedded apps. Quiet Capital led.
+        </div>
+      </div>
+
+      <!-- pgvector -->
+      <div class="glass-strong rounded-2xl p-6 stat-card stroke-grad">
+        <div class="flex items-center justify-between">
+          <div class="font-display font-bold text-xl text-white">pgvector</div>
+          <span class="chip text-amber border-amber/30">SQL HYBRID</span>
+        </div>
+        <div class="mt-1 text-xs text-white/50 font-mono">POSTGRES EXTENSION · ACID</div>
+        <div class="mt-4 flex items-baseline gap-3">
+          <span class="text-3xl font-display font-bold text-white">21.0k</span><span class="text-white/55 text-xs">GitHub ★</span>
+        </div>
+        <div class="mt-4 space-y-2 text-sm">
+          <div class="flex justify-between text-white/80"><span>Form</span><span class="font-mono text-white">Extension</span></div>
+          <div class="flex justify-between text-white/80"><span>Sweet-spot</span><span class="font-mono text-white">&lt;50M vectors</span></div>
+          <div class="flex justify-between text-white/80"><span>License</span><span class="font-mono text-white">PostgreSQL</span></div>
+        </div>
+        <div class="mt-4 pt-4 border-t border-white/10 text-xs text-white/55">
+          Reuses existing Postgres ops · backup · transactions.
+        </div>
+      </div>
+
+      <!-- Weaviate -->
+      <div class="glass-strong rounded-2xl p-6 stat-card stroke-grad">
+        <div class="flex items-center justify-between">
+          <div class="font-display font-bold text-xl text-white">Weaviate</div>
+          <span class="chip text-violet border-violet/30">HYBRID-FIRST</span>
+        </div>
+        <div class="mt-1 text-xs text-white/50 font-mono">BUILT-IN BM25 · MODULES</div>
+        <div class="mt-4 flex items-baseline gap-3">
+          <span class="text-3xl font-display font-bold text-white">16.1k</span><span class="text-white/55 text-xs">GitHub ★</span>
+        </div>
+        <div class="mt-4 space-y-2 text-sm">
+          <div class="flex justify-between text-white/80"><span>Funding</span><span class="font-mono text-white">$50M Series B</span></div>
+          <div class="flex justify-between text-white/80"><span>Valuation</span><span class="font-mono text-white">$200M (2023)</span></div>
+          <div class="flex justify-between text-white/80"><span>License</span><span class="font-mono text-white">BSD-3</span></div>
+        </div>
+        <div class="mt-4 pt-4 border-t border-white/10 text-xs text-white/55">
+          Out-of-the-box hybrid; vectorizer modules included.
+        </div>
+      </div>
+
+      <!-- Pinecone -->
+      <div class="glass-strong rounded-2xl p-6 stat-card stroke-grad">
+        <div class="flex items-center justify-between">
+          <div class="font-display font-bold text-xl text-white">Pinecone</div>
+          <span class="chip text-electric border-electric/30">ZERO-OPS</span>
+        </div>
+        <div class="mt-1 text-xs text-white/50 font-mono">FULLY-MANAGED · CLOSED-SOURCE</div>
+        <div class="mt-4 flex items-baseline gap-3">
+          <span class="text-3xl font-display font-bold text-white">$138M</span><span class="text-white/55 text-xs">total raised</span>
+        </div>
+        <div class="mt-4 space-y-2 text-sm">
+          <div class="flex justify-between text-white/80"><span>Series B</span><span class="font-mono text-white">$100M · Apr '23</span></div>
+          <div class="flex justify-between text-white/80"><span>Valuation</span><span class="font-mono text-white">$750M (Series B)</span></div>
+          <div class="flex justify-between text-white/80"><span>2025 ARR</span><span class="font-mono text-white">~$14M · 4k cust.</span></div>
+        </div>
+        <div class="mt-4 pt-4 border-t border-white/10 text-xs text-white/55">
+          a16z-led; reportedly exploring sale at speculated $2B+ val.
+        </div>
+      </div>
+    </div>
+
+    <!-- Latency benchmark + Qdrant spotlight -->
+    <div class="mt-10 grid lg:grid-cols-12 gap-6">
+      <!-- Latency chart -->
+      <div class="lg:col-span-5 glass-strong rounded-3xl p-6 md:p-7 stroke-grad">
+        <h3 class="font-display font-bold text-xl text-white">p50 Query Latency · Filtered Search</h3>
+        <p class="text-sm text-white/55 mt-1 mb-5">Lower is better. 1M vectors @ 1536-dim · public 2026 benchmarks.</p>
+        <div class="h-[280px]">
+          <canvas id="latencyChart"></canvas>
+        </div>
+        <p class="mt-4 text-xs text-white/50">Qdrant's in-graph filtering applies constraints during HNSW traversal — avoiding the post-filter penalty other DBs incur.</p>
+      </div>
+
+      <!-- Qdrant spotlight -->
+      <div class="lg:col-span-7 glass-strong rounded-3xl p-7 stroke-grad relative overflow-hidden">
+        <div class="absolute -top-16 -right-16 w-80 h-80 rounded-full bg-coral/15 blur-3xl pointer-events-none"></div>
+        <div class="kicker mb-3"><span class="dot"></span> Spotlight</div>
+        <h3 class="font-display font-bold text-2xl text-white">Why Qdrant earned the highlight in 2026</h3>
+        <p class="mt-3 text-sm text-white/70 leading-relaxed">Qdrant raised <span class="text-coral font-semibold">$50M Series B in March 2026</span> (AVP-led, with Bosch Ventures, Unusual, Spark Capital), bringing total funding to $87.8M. The thesis: vector search is foundational infrastructure, not a SaaS feature.</p>
+        <div class="mt-5 grid sm:grid-cols-2 gap-3 text-sm">
+          <div class="rounded-xl p-3 bg-white/[0.04] border border-white/10"><span class="text-coral font-semibold">Composable retrieval</span> — combine dense + sparse + metadata + custom scoring at query time.</div>
+          <div class="rounded-xl p-3 bg-white/[0.04] border border-white/10"><span class="text-coral font-semibold">Qdrant Edge</span> — embedded vector search for robots, mobile, on-device assistants.</div>
+          <div class="rounded-xl p-3 bg-white/[0.04] border border-white/10"><span class="text-coral font-semibold">Tiered multitenancy (v1.16)</span> — heavy tenants isolated without dedicated clusters.</div>
+          <div class="rounded-xl p-3 bg-white/[0.04] border border-white/10"><span class="text-coral font-semibold">Cloud Inference</span> — dense, sparse, image embeddings unified with retrieval.</div>
+        </div>
+        <div class="mt-5 flex flex-wrap gap-2">
+          <span class="chip">Canva</span>
+          <span class="chip">HubSpot</span>
+          <span class="chip">Tripadvisor</span>
+          <span class="chip">OpenTable</span>
+          <span class="chip">Bosch</span>
+          <span class="chip">Roche</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider max-w-7xl mx-auto"></div>
+
+<!-- MANAGED PLATFORMS -->
+<section class="relative py-24">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="kicker mb-5"><span class="dot"></span> 06 · Managed & RaaS</div>
+    <h2 class="font-display font-bold text-4xl md:text-5xl leading-tight grad-text-warm max-w-4xl">
+      The price-of-trust ladder.
+    </h2>
+    <p class="mt-5 text-white/70 max-w-3xl">From self-serve credit tiers to half-million-dollar on-prem deployments — managed RAG is segmented by data sensitivity, not feature set.</p>
+
+    <div class="mt-12 grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+      <!-- Vectara -->
+      <div class="glass-strong rounded-2xl p-6 stat-card stroke-grad">
+        <div class="flex items-center justify-between">
+          <div class="font-display font-bold text-xl text-white">Vectara</div>
+          <span class="chip text-emerald border-emerald/30">REGULATED</span>
+        </div>
+        <div class="mt-1 text-xs text-white/50 font-mono">GROUNDED GENERATION · ZERO TRUST</div>
+        <div class="mt-5 space-y-2 text-sm">
+          <div class="flex justify-between text-white/80"><span>SaaS</span><span class="font-mono text-white">$100k/yr</span></div>
+          <div class="flex justify-between text-white/80"><span>VPC</span><span class="font-mono text-white">$250k/yr</span></div>
+          <div class="flex justify-between text-white/80"><span>On-Prem</span><span class="font-mono text-white">$500k/yr</span></div>
+        </div>
+        <div class="mt-5 pt-4 border-t border-white/10 text-xs text-white/55">
+          $53.5M raised ($25M Series A 2024) · 2026 rev est. $25–50M
+        </div>
+      </div>
+
+      <!-- Ragie -->
+      <div class="glass-strong rounded-2xl p-6 stat-card stroke-grad">
+        <div class="flex items-center justify-between">
+          <div class="font-display font-bold text-xl text-white">Ragie</div>
+          <span class="chip text-electric border-electric/30">MID-MARKET</span>
+        </div>
+        <div class="mt-1 text-xs text-white/50 font-mono">DEV-FRIENDLY INGESTION</div>
+        <div class="mt-5 space-y-2 text-sm">
+          <div class="flex justify-between text-white/80"><span>Starter</span><span class="font-mono text-white">$100/mo</span></div>
+          <div class="flex justify-between text-white/80"><span>Included</span><span class="font-mono text-white">10k pages</span></div>
+          <div class="flex justify-between text-white/80"><span>Storage</span><span class="font-mono text-white">$0.002/page/mo</span></div>
+        </div>
+        <div class="mt-5 pt-4 border-t border-white/10 text-xs text-white/55">
+          Watch: high-volume corpora can balloon costs.
+        </div>
+      </div>
+
+      <!-- LlamaCloud -->
+      <div class="glass-strong rounded-2xl p-6 stat-card stroke-grad">
+        <div class="flex items-center justify-between">
+          <div class="font-display font-bold text-xl text-white">LlamaCloud</div>
+          <span class="chip text-violet border-violet/30">PARSE</span>
+        </div>
+        <div class="mt-1 text-xs text-white/50 font-mono">LLAMAPARSE · ENTERPRISE PDFs</div>
+        <div class="mt-5 space-y-2 text-sm">
+          <div class="flex justify-between text-white/80"><span>Free</span><span class="font-mono text-white">10k credits/mo</span></div>
+          <div class="flex justify-between text-white/80"><span>Starter</span><span class="font-mono text-white">$50/mo · 50k</span></div>
+          <div class="flex justify-between text-white/80"><span>Pro</span><span class="font-mono text-white">$500/mo · 500k</span></div>
+        </div>
+        <div class="mt-5 pt-4 border-t border-white/10 text-xs text-white/55">
+          <span class="text-emerald font-semibold">+700%</span> self-serve revenue YoY.
+        </div>
+      </div>
+
+      <!-- Hyperscalers -->
+      <div class="glass-strong rounded-2xl p-6 stat-card stroke-grad">
+        <div class="flex items-center justify-between">
+          <div class="font-display font-bold text-xl text-white">Hyperscalers</div>
+          <span class="chip text-cyan border-cyan/30">SCALE</span>
+        </div>
+        <div class="mt-1 text-xs text-white/50 font-mono">AZURE AI · AWS BEDROCK KB</div>
+        <div class="mt-5 space-y-2 text-sm text-white/80">
+          <div><span class="text-white">Azure</span> · GPT-4o exclusivity, Entra ID, VNETs — abstracted control.</div>
+          <div><span class="text-white">Bedrock</span> · model-swappable serverless; explicit chunking control.</div>
+        </div>
+        <div class="mt-5 pt-4 border-t border-white/10 text-xs text-white/55">
+          OSS configs can grow expensive at massive scale.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider max-w-7xl mx-auto"></div>
+
+<!-- VERTICAL SAAS + LLAMAINDEX→KAPA -->
+<section class="relative py-24">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="kicker mb-5"><span class="dot"></span> 07 · Vertical SaaS</div>
+    <h2 class="font-display font-bold text-4xl md:text-5xl leading-tight grad-text">
+      Documentation chatbots,<br/>productized.
+    </h2>
+
+    <div class="mt-12 grid lg:grid-cols-12 gap-6">
+      <!-- Vendor cards -->
+      <div class="lg:col-span-7 grid sm:grid-cols-2 gap-4">
+        <div class="glass rounded-2xl p-6 stat-card">
+          <div class="flex items-center justify-between">
+            <span class="font-display font-bold text-lg text-white">Kapa.ai</span>
+            <span class="chip text-emerald border-emerald/30">98% accuracy</span>
+          </div>
+          <div class="text-xs font-mono text-white/50 mt-1">YC S23 · $3.2M seed</div>
+          <p class="mt-3 text-sm text-white/70">200+ enterprise customers (OpenAI, Docker, Grafana, CircleCI, Monday). Ingests code repos, Slack, Zendesk, Discord.</p>
+        </div>
+        <div class="glass rounded-2xl p-6 stat-card">
+          <div class="flex items-center justify-between">
+            <span class="font-display font-bold text-lg text-white">Inkeep</span>
+            <span class="chip">From $150/mo · custom</span>
+          </div>
+          <div class="text-xs font-mono text-white/50 mt-1">NEURAL SEARCH · PII REMOVAL</div>
+          <p class="mt-3 text-sm text-white/70">Engineered to say "I don't know" rather than fabricate — favored by sysadmin / DevOps communities.</p>
+        </div>
+        <div class="glass rounded-2xl p-6 stat-card">
+          <div class="flex items-center justify-between">
+            <span class="font-display font-bold text-lg text-white">Mintlify</span>
+            <span class="chip text-coral border-coral/30">$250/mo · 250 msgs</span>
+          </div>
+          <div class="text-xs font-mono text-white/50 mt-1">DOCS HOST → AI ASSIST</div>
+          <p class="mt-3 text-sm text-white/70">Aggressive overage at $0.25/msg. Locked to docs hosted on Mintlify; no Confluence / Zendesk / GitHub issue ingest.</p>
+        </div>
+        <div class="glass rounded-2xl p-6 stat-card">
+          <div class="flex items-center justify-between">
+            <span class="font-display font-bold text-lg text-white">DocsBot · Fern</span>
+            <span class="chip">$149–$499 · $150</span>
+          </div>
+          <div class="text-xs font-mono text-white/50 mt-1">OPS / API DOCS</div>
+          <p class="mt-3 text-sm text-white/70">DocsBot brings Zapier/Make automations. Fern auto-generates llms.txt + realistic code samples from OpenAPI.</p>
+        </div>
+      </div>
+
+      <!-- The signal: LlamaIndex → Kapa -->
+      <div class="lg:col-span-5 glass-strong rounded-3xl p-7 stroke-grad relative overflow-hidden">
+        <div class="absolute -top-12 -right-12 w-72 h-72 rounded-full bg-violet/25 blur-3xl pointer-events-none"></div>
+        <div class="kicker mb-4"><span class="dot"></span> The Tell</div>
+        <h3 class="font-display font-bold text-2xl text-white leading-tight">
+          When the framework leader buys instead of building, the market has a answer.
+        </h3>
+        <p class="mt-4 text-white/70 text-sm leading-relaxed">
+          Despite shipping the world's most popular OSS RAG framework, the LlamaIndex team deployed <span class="text-white font-medium">Kapa.ai</span> to manage their own Discord support — ingesting <span class="text-white">200+ docs files</span> and answering <span class="text-white">1,000+ questions/month</span> at <span class="text-emerald font-semibold">98%</span> accuracy.
+        </p>
+        <div class="mt-6 grid grid-cols-3 gap-3">
+          <div class="rounded-xl p-4 bg-white/[0.04] border border-white/10 text-center">
+            <div class="text-[10px] font-mono text-white/50 tracking-widest">DOCS</div>
+            <div class="text-2xl font-display font-bold text-white mt-1">200+</div>
+          </div>
+          <div class="rounded-xl p-4 bg-white/[0.04] border border-white/10 text-center">
+            <div class="text-[10px] font-mono text-white/50 tracking-widest">Q / MO</div>
+            <div class="text-2xl font-display font-bold text-white mt-1">1k+</div>
+          </div>
+          <div class="rounded-xl p-4 bg-white/[0.04] border border-white/10 text-center">
+            <div class="text-[10px] font-mono text-white/50 tracking-widest">HRS SAVED</div>
+            <div class="text-2xl font-display font-bold grad-text-warm mt-1">1.1k</div>
+          </div>
+        </div>
+        <div class="mt-6 text-xs text-white/55 italic">"Buy" wins for standardized documentation and support — even when you wrote the framework.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider max-w-7xl mx-auto"></div>
+
+<!-- BENCHMARKS -->
+<section id="benchmarks" class="relative py-24">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="grid lg:grid-cols-12 gap-10 items-end mb-12">
+      <div class="lg:col-span-7">
+        <div class="kicker mb-5"><span class="dot"></span> 08 · Performance & Benchmarks</div>
+        <h2 class="font-display font-bold text-4xl md:text-6xl leading-tight grad-text-cool">
+          Retrieval architecture beats framework choice.
+        </h2>
+        <p class="mt-6 text-white/70 text-lg max-w-2xl">
+          The 2026 measurement layer has matured beyond MMLU. Multi-hop reasoning, faithfulness, and parsing fidelity now decide production winners.
+        </p>
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-12 gap-6">
+      <!-- Hybrid recall chart -->
+      <div class="lg:col-span-7 glass-strong rounded-3xl p-6 md:p-8 stroke-grad">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-2">
+          <h3 class="font-display font-bold text-xl text-white">Recall@10 by Retrieval Strategy</h3>
+          <span class="chip">+13pp · Hybrid uplift</span>
+        </div>
+        <p class="text-sm text-white/55 mb-5">Hybrid Search merges dense embeddings + BM25 sparse keyword search. The new enterprise default.</p>
+        <div class="h-[360px]">
+          <canvas id="recallChart"></canvas>
+        </div>
+        <div class="mt-5 grid grid-cols-3 gap-3 text-center">
+          <div class="rounded-xl p-3 bg-white/[0.04] border border-white/10">
+            <div class="text-[10px] font-mono text-white/50">P50 LATENCY</div>
+            <div class="font-display font-bold text-lg text-white">12ms <span class="text-white/40">→</span> 18ms</div>
+          </div>
+          <div class="rounded-xl p-3 bg-white/[0.04] border border-white/10">
+            <div class="text-[10px] font-mono text-white/50">RECALL UPLIFT</div>
+            <div class="font-display font-bold text-lg grad-text-warm">+13pp</div>
+          </div>
+          <div class="rounded-xl p-3 bg-white/[0.04] border border-white/10">
+            <div class="text-[10px] font-mono text-white/50">ENTERPRISES IMPROVED</div>
+            <div class="font-display font-bold text-lg grad-text-cool">85%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Eval & LLM -->
+      <div class="lg:col-span-5 grid gap-4">
+        <div class="glass-strong rounded-3xl p-6 stroke-grad">
+          <h4 class="font-display font-bold text-white">Evaluation Stack 2026</h4>
+          <div class="mt-4 space-y-4">
+            <div>
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-white/85">ParseBench</span>
+                <span class="chip">PARSING</span>
+              </div>
+              <p class="text-xs text-white/55 mt-1">5 dimensions: tables, charts, faithfulness, semantic format, visual grounding.</p>
+            </div>
+            <div>
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-white/85">FlashRAG</span>
+                <span class="chip">SOTA</span>
+              </div>
+              <p class="text-xs text-white/55 mt-1">36 datasets · 23 SOTA algos · 7 reasoning-based methods.</p>
+            </div>
+            <div>
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-white/85">RAGAS · OrgForge</span>
+                <span class="chip text-coral border-coral/30">~20% halluc.</span>
+              </div>
+              <p class="text-xs text-white/55 mt-1">1 in 5 naive answers ungrounded. Multi-agent simulation now controls factual variables deterministically.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-strong rounded-3xl p-6 stroke-grad">
+          <h4 class="font-display font-bold text-white">Top Generation Models · RAG Faithfulness</h4>
+          <div class="mt-4 space-y-4">
+            <div>
+              <div class="flex justify-between text-sm mb-1.5"><span class="text-white/85">Gemini 3.1 Pro</span><span class="font-mono text-white">89.6%</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:89.6%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-1.5"><span class="text-white/85">Claude Opus 4.7</span><span class="font-mono text-white">88.0%</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:88.0%; background:linear-gradient(90deg,#F5B454,#FF6B7A)"></div></div>
+            </div>
+          </div>
+          <p class="mt-4 text-xs text-white/55">Vectara HHEM-2.3 grounded-summarization leaderboard (Apr '26). Best LLM = best <span class="text-white">embedding × generator</span> pairing. HumanEval/MMLU rankings don't transfer.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Framework overhead callout -->
+    <div class="mt-8 glass rounded-2xl p-6 flex flex-wrap items-center gap-6 justify-between">
+      <div>
+        <div class="font-display font-bold text-lg text-white">Framework overhead is practically negligible.</div>
+        <p class="text-sm text-white/65 mt-1">Same models, same embeddings, same DB → 3–14ms across LangChain · LangGraph · LlamaIndex · Haystack · DSPy.</p>
+      </div>
+      <div class="flex gap-2 items-center font-mono text-white/80">
+        <span class="chip">3ms</span><span class="text-white/40">—</span><span class="chip">14ms</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider max-w-7xl mx-auto"></div>
+
+<!-- BUILD VS BUY -->
+<section id="build-buy" class="relative py-24">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="kicker mb-5"><span class="dot"></span> 09 · Build vs Buy</div>
+    <h2 class="font-display font-bold text-4xl md:text-6xl leading-tight grad-text-warm max-w-4xl">
+      Build only where retrieval is the IP.
+    </h2>
+    <p class="mt-5 text-white/70 max-w-3xl text-lg">For everything else, the math has flipped. 60–70% TCO savings · 4–8 weeks to value vs 12–18 months.</p>
+
+    <!-- 3-column matrix -->
+    <div class="mt-14 grid lg:grid-cols-3 gap-5">
+      <!-- BUILD -->
+      <div class="glass-strong rounded-3xl p-7 stroke-grad relative overflow-hidden">
+        <div class="absolute -top-16 -right-16 w-56 h-56 rounded-full bg-electric/20 blur-3xl pointer-events-none"></div>
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-electric to-violet flex items-center justify-center text-sm font-display font-bold text-white">B</div>
+          <div>
+            <div class="text-[10px] font-mono text-white/50 tracking-widest">BUILD</div>
+            <div class="font-display font-bold text-xl text-white">Frameworks</div>
+          </div>
+        </div>
+        <div class="space-y-4 text-sm">
+          <div><div class="text-[10px] font-mono text-white/40 tracking-widest">FIT</div><div class="text-white/80 mt-1">Core IP differentiation · custom multi-agent reasoning.</div></div>
+          <div><div class="text-[10px] font-mono text-white/40 tracking-widest">TIME TO VALUE</div><div class="text-white font-semibold mt-1">6–18 months</div></div>
+          <div><div class="text-[10px] font-mono text-white/40 tracking-widest">ENG REQ</div><div class="text-white/80 mt-1">High · ML engineers, data eng, MLOps</div></div>
+          <div><div class="text-[10px] font-mono text-white/40 tracking-widest">DATA CONTROL</div><div class="text-emerald mt-1">Absolute · on-prem, air-gapped, OSS weights</div></div>
+          <div><div class="text-[10px] font-mono text-white/40 tracking-widest">COST</div><div class="text-coral mt-1">High CapEx + High OpEx (eng salaries)</div></div>
+          <div><div class="text-[10px] font-mono text-white/40 tracking-widest">MAINTENANCE</div><div class="text-coral mt-1">High · context drift, schemas, chunking</div></div>
+        </div>
+      </div>
+
+      <!-- BUY MANAGED -->
+      <div class="glass-strong rounded-3xl p-7 stroke-grad relative overflow-hidden">
+        <div class="absolute -top-16 -right-16 w-56 h-56 rounded-full bg-violet/20 blur-3xl pointer-events-none"></div>
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-violet to-cyan flex items-center justify-center text-sm font-display font-bold text-white">M</div>
+          <div>
+            <div class="text-[10px] font-mono text-white/50 tracking-widest">BUY · MANAGED</div>
+            <div class="font-display font-bold text-xl text-white">Vectara · Azure · LlamaCloud</div>
+          </div>
+        </div>
+        <div class="space-y-4 text-sm">
+          <div><div class="text-[10px] font-mono text-white/40 tracking-widest">FIT</div><div class="text-white/80 mt-1">Standardized enterprise workflows · internal search</div></div>
+          <div><div class="text-[10px] font-mono text-white/40 tracking-widest">TIME TO VALUE</div><div class="text-white font-semibold mt-1">2–3 months</div></div>
+          <div><div class="text-[10px] font-mono text-white/40 tracking-widest">ENG REQ</div><div class="text-white/80 mt-1">Medium · backend devs, integrators</div></div>
+          <div><div class="text-[10px] font-mono text-white/40 tracking-widest">DATA CONTROL</div><div class="text-emerald mt-1">High · VPC, SOC 2, RBAC, Entra ID</div></div>
+          <div><div class="text-[10px] font-mono text-white/40 tracking-widest">COST</div><div class="text-amber mt-1">Moderate CapEx + usage-based pricing</div></div>
+          <div><div class="text-[10px] font-mono text-white/40 tracking-widest">MAINTENANCE</div><div class="text-amber mt-1">Medium · prompts, routing, versioning</div></div>
+        </div>
+      </div>
+
+      <!-- BUY VERTICAL -->
+      <div class="glass-strong rounded-3xl p-7 stroke-grad relative overflow-hidden">
+        <div class="absolute -top-16 -right-16 w-56 h-56 rounded-full bg-amber/20 blur-3xl pointer-events-none"></div>
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-amber to-coral flex items-center justify-center text-sm font-display font-bold text-white">V</div>
+          <div>
+            <div class="text-[10px] font-mono text-white/50 tracking-widest">BUY · VERTICAL SAAS</div>
+            <div class="font-display font-bold text-xl text-white">Kapa · Inkeep</div>
+          </div>
+        </div>
+        <div class="space-y-4 text-sm">
+          <div><div class="text-[10px] font-mono text-white/40 tracking-widest">FIT</div><div class="text-white/80 mt-1">Public docs · dev support · ticket deflection</div></div>
+          <div><div class="text-[10px] font-mono text-white/40 tracking-widest">TIME TO VALUE</div><div class="text-emerald font-semibold mt-1">2–8 weeks</div></div>
+          <div><div class="text-[10px] font-mono text-white/40 tracking-widest">ENG REQ</div><div class="text-white/80 mt-1">Low · IT admins, PMs</div></div>
+          <div><div class="text-[10px] font-mono text-white/40 tracking-widest">DATA CONTROL</div><div class="text-amber mt-1">Moderate · SaaS-hosted; SOC 2 in premium tiers</div></div>
+          <div><div class="text-[10px] font-mono text-white/40 tracking-widest">COST</div><div class="text-emerald mt-1">Predictable subs · per-ticket pricing</div></div>
+          <div><div class="text-[10px] font-mono text-white/40 tracking-widest">MAINTENANCE</div><div class="text-emerald mt-1">Low · vendor manages models + integrations</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TCO bar -->
+    <div class="mt-10 glass rounded-3xl p-7 grid md:grid-cols-3 gap-6 items-center">
+      <div>
+        <div class="text-[11px] font-mono text-white/50 tracking-widest uppercase">TCO Savings · Buy vs Build</div>
+        <div class="font-display font-bold text-5xl grad-text mt-2">60–70%</div>
+        <div class="text-sm text-white/65 mt-1">across managed AI support deployments</div>
+      </div>
+      <div>
+        <div class="text-[11px] font-mono text-white/50 tracking-widest uppercase">Vendor Deployment</div>
+        <div class="font-display font-bold text-5xl grad-text-cool mt-2">4–8w</div>
+        <div class="text-sm text-white/65 mt-1">avg time to first production response</div>
+      </div>
+      <div>
+        <div class="text-[11px] font-mono text-white/50 tracking-widest uppercase">Internal Custom Build</div>
+        <div class="font-display font-bold text-5xl grad-text-warm mt-2">12–18mo</div>
+        <div class="text-sm text-white/65 mt-1">delayed ROI · technical debt · drift</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider max-w-7xl mx-auto"></div>
+
+<!-- USE CASES -->
+<section class="relative py-24">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="kicker mb-5"><span class="dot"></span> 10 · Customer Segments</div>
+    <h2 class="font-display font-bold text-4xl md:text-5xl grad-text leading-tight max-w-4xl">Where the deployments are landing.</h2>
+
+    <div class="mt-12 grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+      <!-- Tech / dev -->
+      <div class="glass-strong rounded-2xl p-6 stat-card">
+        <div class="text-[10px] font-mono tracking-widest text-electric uppercase">Technology · Dev Tools</div>
+        <div class="mt-2 font-display font-bold text-xl text-white">Vertical SaaS · Dominant</div>
+        <p class="mt-3 text-sm text-white/70">Conversational doc lookup is now table stakes for developer products.</p>
+        <div class="mt-5 space-y-2 text-xs text-white/70">
+          <div><span class="text-white">LlamaIndex</span> · 1k Q/mo · 98% acc · 1.1k hrs saved</div>
+          <div><span class="text-white">Redpanda</span> · 5× developer engagement</div>
+          <div><span class="text-white">Netlify</span> · "Ask Netlify" portal in &lt;1 week</div>
+          <div><span class="text-white">Monday</span> · scaled to 100k+ customers</div>
+        </div>
+      </div>
+
+      <!-- Finance -->
+      <div class="glass-strong rounded-2xl p-6 stat-card">
+        <div class="text-[10px] font-mono tracking-widest text-violet uppercase">Financial Services</div>
+        <div class="mt-2 font-display font-bold text-xl text-white">Managed · Hybrid</div>
+        <p class="mt-3 text-sm text-white/70">Zero-trust + auditable lineage. Hallucinations carry regulatory penalties.</p>
+        <div class="mt-5 space-y-2 text-xs text-white/70">
+          <div><span class="text-white">Vectara</span> · VPC + policy-led enforcement</div>
+          <div><span class="text-white">Morgan Stanley</span> · advisor copilot over proprietary corpus</div>
+          <div><span class="text-white">Haystack</span> · structured pipelines for filings traceability</div>
+        </div>
+      </div>
+
+      <!-- Healthcare -->
+      <div class="glass-strong rounded-2xl p-6 stat-card">
+        <div class="text-[10px] font-mono tracking-widest text-cyan uppercase">Healthcare · Clinical</div>
+        <div class="mt-2 font-display font-bold text-xl text-white">Multimodal · Pioneer</div>
+        <p class="mt-3 text-sm text-white/70">EHR summarization · diagnostic support · cross-modal evidence retrieval.</p>
+        <div class="mt-5 space-y-2 text-xs text-white/70">
+          <div><span class="text-white">Multimodal RAG</span> · X-ray + history + journals in one pipeline</div>
+          <div><span class="text-white">Eval</span> · FactScore · RadGraph-F1 · MED-F1</div>
+          <div><span class="text-white">Risk</span> · domain shift on out-of-distribution data</div>
+        </div>
+      </div>
+
+      <!-- Telco -->
+      <div class="glass-strong rounded-2xl p-6 stat-card">
+        <div class="text-[10px] font-mono tracking-widest text-emerald uppercase">Telecom · CX Ops</div>
+        <div class="mt-2 font-display font-bold text-xl text-white">On-Prem · Sovereign</div>
+        <p class="mt-3 text-sm text-white/70">High-volume tier-1 deflection — billing, outages, device support.</p>
+        <div class="mt-5 space-y-2 text-xs text-white/70">
+          <div><span class="text-white">Swisscom + Rasa</span> · 2× automation rate</div>
+          <div><span class="text-white">OpEx</span> · ↓ 50% operational cost</div>
+          <div><span class="text-white">Why Rasa</span> · GDPR-safe on-prem deployment</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider max-w-7xl mx-auto"></div>
+
+<!-- ROADMAP -->
+<section id="roadmap" class="relative py-24">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="kicker mb-5"><span class="dot"></span> 11 · Technology Roadmap</div>
+    <h2 class="font-display font-bold text-4xl md:text-6xl grad-text-cool leading-tight max-w-4xl">2026 → 2030 · The maturation curve.</h2>
+    <p class="mt-5 text-white/70 max-w-3xl text-lg">Basic semantic retrieval commoditizes. Value migrates to orchestration, temporal memory, and continuous closed-loop learning.</p>
+
+    <div class="mt-14 rail relative">
+      <div class="space-y-12">
+        <!-- 2026 -->
+        <div class="grid lg:grid-cols-2 gap-6 items-center">
+          <div class="flex items-start gap-5 lg:justify-end">
+            <div class="lg:order-2 node">26</div>
+            <div class="lg:order-1 lg:text-right glass-strong rounded-2xl p-6 stroke-grad max-w-xl flex-1">
+              <div class="text-[10px] font-mono text-electric tracking-widest uppercase">2026</div>
+              <div class="font-display font-bold text-2xl text-white mt-1">Agentic RAG & Governance</div>
+              <p class="text-sm text-white/70 mt-3 leading-relaxed">Linear pipelines obsolete. LangGraph orchestrates plan→fetch→critique→rewrite. LangSmith / Maxim AI become mandatory observability. Gartner names "agentic AI driven automation" a core data-readiness criterion.</p>
+            </div>
+          </div>
+          <div class="hidden lg:block"></div>
+        </div>
+        <!-- 2027 -->
+        <div class="grid lg:grid-cols-2 gap-6 items-center">
+          <div class="hidden lg:block"></div>
+          <div class="flex items-start gap-5">
+            <div class="node" style="background:radial-gradient(circle at 30% 30%,#2A1948,#0A0E20); border-color:rgba(139,92,246,0.4)">27</div>
+            <div class="glass-strong rounded-2xl p-6 stroke-grad max-w-xl flex-1">
+              <div class="text-[10px] font-mono text-violet tracking-widest uppercase">2027</div>
+              <div class="font-display font-bold text-2xl text-white mt-1">Multimodal Standardization</div>
+              <p class="text-sm text-white/70 mt-3 leading-relaxed">Full democratization across sectors. Seamless retrieval across text, image, audio, video — driven by GPT-4V, LLaVA, advanced CLIP embeddings.</p>
+            </div>
+          </div>
+        </div>
+        <!-- 2028 -->
+        <div class="grid lg:grid-cols-2 gap-6 items-center">
+          <div class="flex items-start gap-5 lg:justify-end">
+            <div class="lg:order-2 node" style="background:radial-gradient(circle at 30% 30%,#0E2D34,#0A0E20); border-color:rgba(34,211,238,0.4)">28</div>
+            <div class="lg:order-1 lg:text-right glass-strong rounded-2xl p-6 stroke-grad max-w-xl flex-1">
+              <div class="text-[10px] font-mono text-cyan tracking-widest uppercase">2028</div>
+              <div class="font-display font-bold text-2xl text-white mt-1">Closed-Loop Continuous Learning</div>
+              <p class="text-sm text-white/70 mt-3 leading-relaxed">Static indexes give way to self-updating environments. Tools like Zep maintain temporal memory across weeks/months. Federated learning enables cross-org RAG with privacy preservation.</p>
+            </div>
+          </div>
+          <div class="hidden lg:block"></div>
+        </div>
+        <!-- 2030 -->
+        <div class="grid lg:grid-cols-2 gap-6 items-center">
+          <div class="hidden lg:block"></div>
+          <div class="flex items-start gap-5">
+            <div class="node" style="background:radial-gradient(circle at 30% 30%,#3A2810,#0A0E20); border-color:rgba(245,180,84,0.4)">30</div>
+            <div class="glass-strong rounded-2xl p-6 stroke-grad max-w-xl flex-1">
+              <div class="text-[10px] font-mono text-amber tracking-widest uppercase">2030</div>
+              <div class="font-display font-bold text-2xl text-white mt-1">Autonomous Knowledge Operations</div>
+              <p class="text-sm text-white/70 mt-3 leading-relaxed">RAG abstracted as invisibly as relational indexing. Systems autonomously curate corpora, rate sources, prune low-value graph edges. Edge deployment becomes the default for latency-sensitive industrial and medical use.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GraphRAG + M&A -->
+    <div class="mt-16 grid lg:grid-cols-2 gap-6">
+      <div class="glass-strong rounded-3xl p-7 stroke-grad relative overflow-hidden">
+        <div class="absolute -top-12 -right-12 w-72 h-72 rounded-full bg-cyan/20 blur-3xl pointer-events-none"></div>
+        <div class="kicker mb-3"><span class="dot"></span> Rising Architecture</div>
+        <h3 class="font-display font-bold text-2xl text-white">GraphRAG · Beyond similarity</h3>
+        <p class="mt-3 text-sm text-white/70 leading-relaxed">Vector DBs fail at aggregate, global questions. GraphRAG extracts entities + relationships at ingestion, allowing structural traversal and improving multi-hop reasoning. 2026 sees serious adoption in finance and legal — where relational reasoning matters as much as semantic match. Open-source leaders: <span class="text-rose font-semibold">Microsoft GraphRAG</span> (32.5k★) and <span class="text-sky font-semibold">LightRAG</span> (34.3k★).</p>
+        <div class="mt-5 flex flex-wrap gap-2">
+          <span class="chip">Multi-hop reasoning</span>
+          <span class="chip">Compliance-heavy</span>
+          <span class="chip">Aggregate queries</span>
+        </div>
+      </div>
+
+      <div class="glass-strong rounded-3xl p-7 stroke-grad relative overflow-hidden">
+        <div class="absolute -top-12 -right-12 w-72 h-72 rounded-full bg-coral/20 blur-3xl pointer-events-none"></div>
+        <div class="kicker mb-3"><span class="dot"></span> M&A Consolidation</div>
+        <h3 class="font-display font-bold text-2xl text-white">Vertical roll-ups</h3>
+        <div class="mt-4 space-y-3 text-sm">
+          <div class="rounded-xl p-3 bg-white/[0.04] border border-white/10">
+            <div class="font-display font-semibold text-white">Progress Software → Nuclia</div>
+            <div class="text-white/60 text-xs mt-1">June 2025 · agentic RaaS folded into Progress Data Platform.</div>
+          </div>
+          <div class="rounded-xl p-3 bg-white/[0.04] border border-white/10">
+            <div class="font-display font-semibold text-white">Salesforce → Informatica · $8B</div>
+            <div class="text-white/60 text-xs mt-1">Data integration as core RAG substrate.</div>
+          </div>
+          <div class="rounded-xl p-3 bg-white/[0.04] border border-white/10">
+            <div class="font-display font-semibold text-white">OpenAI → io ($6.5B) · Windsurf failed</div>
+            <div class="text-white/60 text-xs mt-1">Jony Ive's device co. closed May 2025. Windsurf deal collapsed July 2025 — CEO went to Google DeepMind.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider max-w-7xl mx-auto"></div>
+
+<!-- SWOT -->
+<section class="relative py-24">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="kicker mb-5"><span class="dot"></span> 12 · SWOT</div>
+    <h2 class="font-display font-bold text-4xl md:text-5xl grad-text-warm leading-tight max-w-4xl">Forces shaping the market.</h2>
+
+    <div class="mt-12 grid md:grid-cols-2 gap-5">
+      <div class="swot swot-S">
+        <div class="flex items-center justify-between">
+          <div class="text-[10px] font-mono tracking-widest text-emerald/90 uppercase">S · Strengths</div>
+          <div class="font-display font-bold text-3xl text-emerald/80">+</div>
+        </div>
+        <ul class="mt-4 space-y-3 text-sm text-white/85">
+          <li class="flex gap-3"><span class="text-emerald mt-0.5">▸</span><span><strong class="text-white">Trust & Freshness</strong> · decouples knowledge from static weights, real-time updates without retraining.</span></li>
+          <li class="flex gap-3"><span class="text-emerald mt-0.5">▸</span><span><strong class="text-white">Hallucination Reduction</strong> · grounded generation cuts unverified claims by 30–40%.</span></li>
+          <li class="flex gap-3"><span class="text-emerald mt-0.5">▸</span><span><strong class="text-white">Cost Efficiency</strong> · drastically cheaper than fine-tuning frontier models for knowledge injection.</span></li>
+        </ul>
+      </div>
+      <div class="swot swot-W">
+        <div class="flex items-center justify-between">
+          <div class="text-[10px] font-mono tracking-widest text-coral/90 uppercase">W · Weaknesses</div>
+          <div class="font-display font-bold text-3xl text-coral/80">!</div>
+        </div>
+        <ul class="mt-4 space-y-3 text-sm text-white/85">
+          <li class="flex gap-3"><span class="text-coral mt-0.5">▸</span><span><strong class="text-white">Latency Overhead</strong> · agentic loops + hybrid search add cost; tough for real-time voice / streaming.</span></li>
+          <li class="flex gap-3"><span class="text-coral mt-0.5">▸</span><span><strong class="text-white">Garbage-in</strong> · 80% of failures trace back to chunking, messy PDFs, missing metadata.</span></li>
+          <li class="flex gap-3"><span class="text-coral mt-0.5">▸</span><span><strong class="text-white">Eval Complexity</strong> · joint retrieval + faithfulness assessment demands specialized tooling.</span></li>
+        </ul>
+      </div>
+      <div class="swot swot-O">
+        <div class="flex items-center justify-between">
+          <div class="text-[10px] font-mono tracking-widest text-electric/90 uppercase">O · Opportunities</div>
+          <div class="font-display font-bold text-3xl text-electric/80">→</div>
+        </div>
+        <ul class="mt-4 space-y-3 text-sm text-white/85">
+          <li class="flex gap-3"><span class="text-electric mt-0.5">▸</span><span><strong class="text-white">Multimodal Expansion</strong> · trapped value in corporate video, audio, and complex tables.</span></li>
+          <li class="flex gap-3"><span class="text-electric mt-0.5">▸</span><span><strong class="text-white">Agentic Automation</strong> · Q&A → autonomous multi-step workflows across SaaS APIs.</span></li>
+          <li class="flex gap-3"><span class="text-electric mt-0.5">▸</span><span><strong class="text-white">Vertical Specificity</strong> · legal discovery, chemical eng, clinical — niche RaaS premium pricing.</span></li>
+        </ul>
+      </div>
+      <div class="swot swot-T">
+        <div class="flex items-center justify-between">
+          <div class="text-[10px] font-mono tracking-widest text-amber/90 uppercase">T · Threats</div>
+          <div class="font-display font-bold text-3xl text-amber/80">⚠</div>
+        </div>
+        <ul class="mt-4 space-y-3 text-sm text-white/85">
+          <li class="flex gap-3"><span class="text-amber mt-0.5">▸</span><span><strong class="text-white">Long-Context Models</strong> · multi-million token windows reduce need for retrieval on smaller corpora.</span></li>
+          <li class="flex gap-3"><span class="text-amber mt-0.5">▸</span><span><strong class="text-white">Commoditization</strong> · hyperscalers embedding native RAG into cloud offerings squeeze standalones.</span></li>
+          <li class="flex gap-3"><span class="text-amber mt-0.5">▸</span><span><strong class="text-white">CRM Bundles</strong> · Salesforce/Zendesk native bot-builders undercut specialized SaaS.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Mini SWOT toggle -->
+    <div class="mt-16 grid md:grid-cols-2 gap-5">
+      <div class="glass-strong rounded-3xl p-7 stroke-grad">
+        <div class="text-[10px] font-mono text-electric tracking-widest uppercase">Build · LlamaIndex Ecosystem</div>
+        <h3 class="font-display font-bold text-xl text-white mt-1">Power vs. drain</h3>
+        <div class="mt-5 grid grid-cols-2 gap-3 text-xs">
+          <div class="rounded-lg p-3 bg-emerald/10 border border-emerald/20">
+            <div class="font-mono text-emerald/90 tracking-widest mb-1">STRENGTH</div>
+            <div class="text-white/85">Infinite flexibility · deep retrieval control · zero vendor lock-in</div>
+          </div>
+          <div class="rounded-lg p-3 bg-coral/10 border border-coral/20">
+            <div class="font-mono text-coral/90 tracking-widest mb-1">WEAKNESS</div>
+            <div class="text-white/85">MLOps drain · scaling complexity · continuous tuning</div>
+          </div>
+          <div class="rounded-lg p-3 bg-electric/10 border border-electric/20">
+            <div class="font-mono text-electric/90 tracking-widest mb-1">OPPORTUNITY</div>
+            <div class="text-white/85">Custom agentic workflows over proprietary APIs (LangGraph)</div>
+          </div>
+          <div class="rounded-lg p-3 bg-amber/10 border border-amber/20">
+            <div class="font-mono text-amber/90 tracking-widest mb-1">THREAT</div>
+            <div class="text-white/85">Outpaced by managed services (incl. own LlamaCloud)</div>
+          </div>
+        </div>
+      </div>
+      <div class="glass-strong rounded-3xl p-7 stroke-grad">
+        <div class="text-[10px] font-mono text-amber tracking-widest uppercase">Buy · Vertical SaaS</div>
+        <h3 class="font-display font-bold text-xl text-white mt-1">Speed vs. lock-in</h3>
+        <div class="mt-5 grid grid-cols-2 gap-3 text-xs">
+          <div class="rounded-lg p-3 bg-emerald/10 border border-emerald/20">
+            <div class="font-mono text-emerald/90 tracking-widest mb-1">STRENGTH</div>
+            <div class="text-white/85">Weeks-not-months · 98% accuracy · zero maintenance</div>
+          </div>
+          <div class="rounded-lg p-3 bg-coral/10 border border-coral/20">
+            <div class="font-mono text-coral/90 tracking-widest mb-1">WEAKNESS</div>
+            <div class="text-white/85">Metered API at scale · platform lock-in · limited core customization</div>
+          </div>
+          <div class="rounded-lg p-3 bg-electric/10 border border-electric/20">
+            <div class="font-mono text-electric/90 tracking-widest mb-1">OPPORTUNITY</div>
+            <div class="text-white/85">Expand to internal ops · auto-resolve tier-2/3 tickets</div>
+          </div>
+          <div class="rounded-lg p-3 bg-amber/10 border border-amber/20">
+            <div class="font-mono text-amber/90 tracking-widest mb-1">THREAT</div>
+            <div class="text-white/85">Hyperscaler / CRM bundled bot-builders undercut pricing</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider max-w-7xl mx-auto"></div>
+
+<!-- INSIGHTS -->
+<section id="insights" class="relative py-24">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="kicker mb-5"><span class="dot"></span> 13 · Executive Picks</div>
+    <h2 class="font-display font-bold text-4xl md:text-6xl grad-text leading-tight max-w-4xl">Five decisions, ranked by goal.</h2>
+    <p class="mt-5 text-white/70 max-w-3xl text-lg">A practitioner's matrix. Match your goal in the left column to the recommended stack on the right.</p>
+
+    <div class="mt-12 grid lg:grid-cols-5 gap-4">
+      <!-- 1 -->
+      <div class="lg:col-span-3 glass-strong rounded-2xl p-6 stroke-grad">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <div class="text-[10px] font-mono text-electric tracking-widest uppercase">If your goal is</div>
+            <div class="font-display font-bold text-xl text-white mt-1">Stateful, autonomous, multi-step enterprise workflows</div>
+          </div>
+          <div class="text-3xl font-display font-bold text-white/20">01</div>
+        </div>
+      </div>
+      <div class="lg:col-span-2 glass rounded-2xl p-6">
+        <div class="text-[10px] font-mono text-white/50 tracking-widest uppercase">Choose</div>
+        <div class="font-display font-bold text-2xl text-white mt-1">LangGraph</div>
+        <p class="text-sm text-white/65 mt-2">Directed cyclic graphs · checkpointing · plan-act-reflect over long horizons.</p>
+      </div>
+
+      <!-- 2 -->
+      <div class="lg:col-span-3 glass-strong rounded-2xl p-6 stroke-grad">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <div class="text-[10px] font-mono text-violet tracking-widest uppercase">If your goal is</div>
+            <div class="font-display font-bold text-xl text-white mt-1">Index massive, complex enterprise document repositories</div>
+          </div>
+          <div class="text-3xl font-display font-bold text-white/20">02</div>
+        </div>
+      </div>
+      <div class="lg:col-span-2 glass rounded-2xl p-6">
+        <div class="text-[10px] font-mono text-white/50 tracking-widest uppercase">Choose</div>
+        <div class="font-display font-bold text-2xl text-white mt-1">LlamaIndex / LlamaCloud</div>
+        <p class="text-sm text-white/65 mt-2">Best connectors · LlamaParse for messy PDFs · advanced chunking & re-ranking.</p>
+      </div>
+
+      <!-- 3 -->
+      <div class="lg:col-span-3 glass-strong rounded-2xl p-6 stroke-grad">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <div class="text-[10px] font-mono text-amber tracking-widest uppercase">If your goal is</div>
+            <div class="font-display font-bold text-xl text-white mt-1">Launch a documentation / dev-support bot to deflect tier-1 tickets</div>
+          </div>
+          <div class="text-3xl font-display font-bold text-white/20">03</div>
+        </div>
+      </div>
+      <div class="lg:col-span-2 glass rounded-2xl p-6">
+        <div class="text-[10px] font-mono text-white/50 tracking-widest uppercase">Choose</div>
+        <div class="font-display font-bold text-2xl text-white mt-1">Kapa.ai or Inkeep</div>
+        <p class="text-sm text-white/65 mt-2">12–18 mo of build vs days to deploy. The LlamaIndex team chose Kapa themselves.</p>
+      </div>
+
+      <!-- 4 -->
+      <div class="lg:col-span-3 glass-strong rounded-2xl p-6 stroke-grad">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <div class="text-[10px] font-mono text-emerald tracking-widest uppercase">If your goal is</div>
+            <div class="font-display font-bold text-xl text-white mt-1">Deploy generative AI in regulated, sovereign-data environments</div>
+          </div>
+          <div class="text-3xl font-display font-bold text-white/20">04</div>
+        </div>
+      </div>
+      <div class="lg:col-span-2 glass rounded-2xl p-6">
+        <div class="text-[10px] font-mono text-white/50 tracking-widest uppercase">Choose</div>
+        <div class="font-display font-bold text-2xl text-white mt-1">Vectara or Haystack</div>
+        <p class="text-sm text-white/65 mt-2">VPC / air-gapped · policy-led enforcement · auditable pipelines down to page-level traceability.</p>
+      </div>
+
+      <!-- 5 -->
+      <div class="lg:col-span-3 glass-strong rounded-2xl p-6 stroke-grad">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <div class="text-[10px] font-mono text-coral tracking-widest uppercase">If you have</div>
+            <div class="font-display font-bold text-xl text-white mt-1">Low accuracy / high hallucination in an existing naive RAG deployment</div>
+          </div>
+          <div class="text-3xl font-display font-bold text-white/20">05</div>
+        </div>
+      </div>
+      <div class="lg:col-span-2 glass rounded-2xl p-6">
+        <div class="text-[10px] font-mono text-white/50 tracking-widest uppercase">Do this now</div>
+        <div class="font-display font-bold text-2xl text-white mt-1">Hybrid Search + RAGAS</div>
+        <p class="text-sm text-white/65 mt-2">+13pp recall for 6ms · isolate retrieval-vs-generation failure modes via observability.</p>
+      </div>
+
+      <!-- 6 -->
+      <div class="lg:col-span-3 glass-strong rounded-2xl p-6 stroke-grad">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <div class="text-[10px] font-mono text-cyan tracking-widest uppercase">If your goal is</div>
+            <div class="font-display font-bold text-xl text-white mt-1">Self-host the lowest-latency vector substrate with rich metadata filtering</div>
+          </div>
+          <div class="text-3xl font-display font-bold text-white/20">06</div>
+        </div>
+      </div>
+      <div class="lg:col-span-2 glass rounded-2xl p-6">
+        <div class="text-[10px] font-mono text-white/50 tracking-widest uppercase">Choose</div>
+        <div class="font-display font-bold text-2xl text-white mt-1">Qdrant</div>
+        <p class="text-sm text-white/65 mt-2">~4ms p50 · in-graph filtering · composable retrieval. Pinecone if you'd rather not run servers; Milvus at 300M+ vectors.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="relative py-16 mt-12">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="glass-strong rounded-3xl p-8 md:p-10 relative overflow-hidden stroke-grad">
+      <div class="absolute -top-20 -right-20 w-96 h-96 rounded-full bg-electric/15 blur-3xl"></div>
+      <div class="grid md:grid-cols-12 gap-8 items-center relative">
+        <div class="md:col-span-7">
+          <div class="kicker mb-4"><span class="dot"></span> Closing Note</div>
+          <h3 class="font-display font-bold text-2xl md:text-3xl text-white leading-tight">
+            By 2030, RAG will be invisible — like a database index.<br/>
+            <span class="grad-text-warm">The decisions that survive are made today.</span>
+          </h3>
+        </div>
+        <div class="md:col-span-5 grid grid-cols-2 gap-3 text-xs">
+          <div class="rounded-xl p-4 bg-white/[0.03] border border-white/10">
+            <div class="font-mono text-white/45 tracking-widest">SOURCES</div>
+            <div class="text-white/85 mt-1">Precedence · Prophecy · Global Insight · TBRC · Gartner</div>
+          </div>
+          <div class="rounded-xl p-4 bg-white/[0.03] border border-white/10">
+            <div class="font-mono text-white/45 tracking-widest">METHOD</div>
+            <div class="text-white/85 mt-1">Synthesized from public market intelligence · Q1 2026</div>
+          </div>
+        </div>
+      </div>
+      <div class="mt-8 flex flex-wrap items-center justify-between gap-3 text-xs text-white/50">
+        <span class="font-mono">RAG · ATLAS · 2026</span>
+        <span>Designed as a single-page intelligence brief.</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   CHARTS
+============================================================ */
+(function () {
+  if (typeof Chart === 'undefined') return;
+
+  Chart.defaults.color = 'rgba(230, 232, 242, 0.7)';
+  Chart.defaults.font.family = "'Inter', sans-serif";
+  Chart.defaults.font.size = 12;
+  Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+
+  const gridOpts = {
+    grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false },
+    ticks: { color: 'rgba(230,232,242,0.55)' }
+  };
+
+  /* ----------------- 1) Forecast lines ----------------- */
+  // We render each on its own time axis (label only at terminal year)
+  const forecastCtx = document.getElementById('forecastChart');
+  if (forecastCtx) {
+    // Build year axis 2025..2036
+    const years = [];
+    for (let y = 2025; y <= 2036; y++) years.push(y);
+
+    // Helper: project size = base * (1+cagr)^(year - baseYear)
+    function project(baseYear, baseVal, cagr, endYear) {
+      return years.map(y => {
+        if (y < baseYear || y > endYear) return null;
+        return +(baseVal * Math.pow(1 + cagr, y - baseYear)).toFixed(2);
+      });
+    }
+
+    const datasets = [
+      {
+        label: 'Precedence Research',
+        data: project(2026, 2.76, 0.4912, 2034),
+        borderColor: '#5B8CFF',
+        backgroundColor: 'rgba(91,140,255,0.18)',
+        pointRadius: 0,
+        pointHoverRadius: 6,
+        pointHoverBackgroundColor: '#5B8CFF',
+        tension: 0.32,
+        fill: true,
+        spanGaps: false
+      },
+      {
+        label: 'Prophecy Market Insights',
+        data: project(2026, 2.69, 0.39, 2036),
+        borderColor: '#8B5CF6',
+        backgroundColor: 'rgba(139,92,246,0.15)',
+        pointRadius: 0,
+        pointHoverRadius: 6,
+        pointHoverBackgroundColor: '#8B5CF6',
+        tension: 0.32,
+        fill: true,
+        spanGaps: false
+      },
+      {
+        label: 'Global Insight Services',
+        data: project(2025, 2.48, 0.386, 2035),
+        borderColor: '#22D3EE',
+        backgroundColor: 'rgba(34,211,238,0.12)',
+        pointRadius: 0,
+        pointHoverRadius: 6,
+        pointHoverBackgroundColor: '#22D3EE',
+        tension: 0.32,
+        fill: true,
+        spanGaps: false
+      },
+      {
+        label: 'Multimodal RAG (TBRC)',
+        data: project(2025, 3.32, 0.259, 2030),
+        borderColor: '#F5B454',
+        backgroundColor: 'rgba(245,180,84,0.10)',
+        pointRadius: 0,
+        pointHoverRadius: 6,
+        pointHoverBackgroundColor: '#F5B454',
+        tension: 0.32,
+        borderDash: [6, 4],
+        fill: false,
+        spanGaps: false
+      }
+    ];
+
+    new Chart(forecastCtx, {
+      type: 'line',
+      data: { labels: years, datasets },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { intersect: false, mode: 'index' },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: 'rgba(10,12,22,0.95)',
+            titleColor: '#fff',
+            bodyColor: '#E6E8F2',
+            borderColor: 'rgba(255,255,255,0.08)',
+            borderWidth: 1,
+            padding: 12,
+            displayColors: true,
+            callbacks: {
+              label: (ctx) => `${ctx.dataset.label}: $${ctx.parsed.y}B`
+            }
+          }
+        },
+        scales: {
+          x: { ...gridOpts, title: { display: false } },
+          y: {
+            ...gridOpts,
+            title: { display: true, text: 'Market Size (USD Billions)', color: 'rgba(230,232,242,0.55)' },
+            ticks: { ...gridOpts.ticks, callback: v => '$' + v + 'B' }
+          }
+        }
+      }
+    });
+  }
+
+  /* ----------------- 2) Adoption stacked bar ----------------- */
+  const adoptionCtx = document.getElementById('adoptionChart');
+  if (adoptionCtx) {
+    new Chart(adoptionCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Q1 2024', 'Q3 2024', 'Q1 2025', 'Q3 2025', 'Q1 2026'],
+        datasets: [
+          {
+            label: 'Production',
+            data: [8, 22, 41, 60, 72],
+            backgroundColor: 'rgba(91,140,255,0.85)',
+            borderRadius: 8,
+            stack: 's',
+            borderSkipped: false
+          },
+          {
+            label: 'In Pilot',
+            data: [35, 30, 26, 20, 16],
+            backgroundColor: 'rgba(245,180,84,0.85)',
+            borderRadius: 8,
+            stack: 's',
+            borderSkipped: false
+          },
+          {
+            label: 'Not Started / Blocked',
+            data: [57, 48, 33, 20, 12],
+            backgroundColor: 'rgba(255,107,122,0.65)',
+            borderRadius: 8,
+            stack: 's',
+            borderSkipped: false
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { boxWidth: 10, boxHeight: 10, padding: 16, color: 'rgba(230,232,242,0.7)' }
+          },
+          tooltip: {
+            backgroundColor: 'rgba(10,12,22,0.95)',
+            titleColor: '#fff',
+            bodyColor: '#E6E8F2',
+            borderColor: 'rgba(255,255,255,0.08)',
+            borderWidth: 1,
+            padding: 12,
+            callbacks: {
+              label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y}%`
+            }
+          }
+        },
+        scales: {
+          x: {
+            ...gridOpts,
+            stacked: true,
+            grid: { display: false }
+          },
+          y: {
+            ...gridOpts,
+            stacked: true,
+            max: 100,
+            ticks: { ...gridOpts.ticks, callback: v => v + '%' }
+          }
+        }
+      }
+    });
+  }
+
+  /* ----------------- 3) Stars horizontal bar ----------------- */
+  const starsCtx = document.getElementById('starsChart');
+  if (starsCtx) {
+    const labels = ['Dify', 'LangChain / LangGraph', 'RAGFlow', 'LlamaIndex', 'LightRAG', 'DSPy', 'Microsoft GraphRAG', 'Haystack'];
+    const data = [139000, 135000, 79000, 48900, 34300, 34000, 32500, 25000];
+    const colors = ['#22D3EE', '#5B8CFF', '#F5B454', '#8B5CF6', '#7DD3FC', '#FF6B7A', '#F472B6', '#10D9A0'];
+
+    new Chart(starsCtx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          data,
+          backgroundColor: colors.map(c => c + 'CC'),
+          borderColor: colors,
+          borderWidth: 1,
+          borderRadius: 8,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: 'rgba(10,12,22,0.95)',
+            titleColor: '#fff',
+            bodyColor: '#E6E8F2',
+            borderColor: 'rgba(255,255,255,0.08)',
+            borderWidth: 1,
+            padding: 12,
+            callbacks: {
+              label: (ctx) => `${ctx.parsed.x.toLocaleString()} ★`
+            }
+          }
+        },
+        scales: {
+          x: {
+            ...gridOpts,
+            ticks: { ...gridOpts.ticks, callback: v => (v/1000) + 'k' }
+          },
+          y: {
+            grid: { display: false },
+            ticks: { color: 'rgba(230,232,242,0.85)', font: { weight: '600' } }
+          }
+        }
+      }
+    });
+  }
+
+  /* ----------------- 3.5) Vector DB latency ----------------- */
+  const latencyCtx = document.getElementById('latencyChart');
+  if (latencyCtx) {
+    const labels = ['Qdrant', 'Milvus', 'Pinecone', 'Weaviate'];
+    const data = [4, 6, 8, 12];
+    const colors = ['#FF6B7A', '#22D3EE', '#5B8CFF', '#8B5CF6'];
+
+    new Chart(latencyCtx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          data,
+          backgroundColor: colors.map(c => c + 'CC'),
+          borderColor: colors,
+          borderWidth: 1,
+          borderRadius: 8,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: 'rgba(10,12,22,0.95)',
+            titleColor: '#fff',
+            bodyColor: '#E6E8F2',
+            borderColor: 'rgba(255,255,255,0.08)',
+            borderWidth: 1,
+            padding: 12,
+            callbacks: {
+              label: (ctx) => `${ctx.parsed.x} ms · p50`
+            }
+          }
+        },
+        scales: {
+          x: {
+            ...gridOpts,
+            ticks: { ...gridOpts.ticks, callback: v => v + ' ms' }
+          },
+          y: {
+            grid: { display: false },
+            ticks: { color: 'rgba(230,232,242,0.85)', font: { weight: '600' } }
+          }
+        }
+      }
+    });
+  }
+
+  /* ----------------- 4) Recall comparison ----------------- */
+  const recallCtx = document.getElementById('recallChart');
+  if (recallCtx) {
+    new Chart(recallCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Sparse Only · BM25', 'Dense Only · Vector', 'Hybrid · BM25 + Vector'],
+        datasets: [{
+          label: 'Recall@10',
+          data: [65, 78, 91],
+          backgroundColor: ['rgba(255,107,122,0.55)', 'rgba(139,92,246,0.65)', 'rgba(91,140,255,0.85)'],
+          borderColor: ['#FF6B7A', '#8B5CF6', '#5B8CFF'],
+          borderWidth: 1.5,
+          borderRadius: 12,
+          borderSkipped: false
+        }, {
+          label: 'P50 Latency (ms)',
+          data: [10, 12, 18],
+          backgroundColor: 'rgba(34,211,238,0.0)',
+          borderColor: '#22D3EE',
+          borderWidth: 2,
+          type: 'line',
+          tension: 0.3,
+          yAxisID: 'y2',
+          pointBackgroundColor: '#22D3EE',
+          pointRadius: 5,
+          pointHoverRadius: 7
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { boxWidth: 10, boxHeight: 10, padding: 16, color: 'rgba(230,232,242,0.7)' }
+          },
+          tooltip: {
+            backgroundColor: 'rgba(10,12,22,0.95)',
+            titleColor: '#fff',
+            bodyColor: '#E6E8F2',
+            borderColor: 'rgba(255,255,255,0.08)',
+            borderWidth: 1,
+            padding: 12
+          }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: 'rgba(230,232,242,0.85)', font: { weight: '600' } } },
+          y: {
+            ...gridOpts,
+            min: 0,
+            max: 100,
+            ticks: { ...gridOpts.ticks, callback: v => v + '%' },
+            title: { display: true, text: 'Recall@10', color: 'rgba(230,232,242,0.55)' }
+          },
+          y2: {
+            position: 'right',
+            grid: { drawOnChartArea: false },
+            min: 0,
+            max: 30,
+            ticks: { color: 'rgba(34,211,238,0.85)', callback: v => v + 'ms' },
+            title: { display: true, text: 'P50 Latency (ms)', color: 'rgba(34,211,238,0.85)' }
+          }
+        }
+      }
+    });
+  }
+})();
+
+/* ============================================================
+   SCROLL REVEAL
+============================================================ */
+(function () {
+  const els = document.querySelectorAll('section, .glass, .glass-strong, .stat-card');
+  els.forEach(el => el.classList.add('reveal'));
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  els.forEach(el => io.observe(el));
+})();
+</script>
+
+</body>
+</html>
